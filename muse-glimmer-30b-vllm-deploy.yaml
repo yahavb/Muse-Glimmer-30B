@@ -1,9 +1,8 @@
 # Muse-Glimmer-30B on vLLM Neuron (trn3): long-running server for text, image and video.
 # Same settings as the validated job (muse-glimmer-30b-vllm-job.yaml). See docs/DEPLOY_VLLM.md.
-# The model is vllm-neuron's contrib Muse-Glimmer (contrib/models/muse_glimmer, on a vllm-neuron branch over
-# the container's vllm-neuron). This repo's plugin runs in in-tree mode (MUSE_GLIMMER_PLUGIN_MODEL=0):
+# The model is vllm-neuron's contrib Muse-Glimmer (contrib/models/muse_glimmer from the public
+# vllm-neuron, via the fork branch yahavb/vllm-neuron muse-glimmer-30b-deploy), on the container's vllm-neuron 0.32.0.1.3.0. This repo's plugin runs in in-tree mode (MUSE_GLIMMER_PLUGIN_MODEL=0):
 # it registers no model and only adds the fault injection used by docs/RESILIENCE_VLLM.md.
-# Needs secret `vllm-neuron-git` (GITHUB_TOKEN, VLLM_NEURON_REPO), as the job.
 #
 # vLLM listens on 0.0.0.0:8000 (owner's decision): any pod in the cluster can call it at
 # <pod IP>:8000 or the Service below, without authentication. ClusterIP only: not reachable from outside.
@@ -56,7 +55,8 @@ spec:
               - name: m-lnc2
       containers:
         - name: vllm
-          image: public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.29.0.1.2.0-neuronx-py314-sdk2.33.0-ubuntu26.04
+          #image: public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.29.0.1.2.0-neuronx-py314-sdk2.33.0-ubuntu26.04
+          image: public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04
           imagePullPolicy: IfNotPresent
           command:
             - /bin/bash
@@ -66,14 +66,11 @@ spec:
               set -euo pipefail
               cd /tmp && rm -rf repo && git clone "$REPO_URL" repo && cd repo && git checkout -q "$GIT_REF"
               echo "PROVENANCE commit: $(git rev-parse HEAD)"
-              AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
               rm -rf /tmp/vllm-neuron
-              git -c http.extraHeader="Authorization: Basic $AUTH" clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_REPO" /tmp/vllm-neuron
-              unset AUTH GITHUB_TOKEN
+              git clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_REPO" /tmp/vllm-neuron
               [ -n "${VLLM_NEURON_REF:-}" ] && git -C /tmp/vllm-neuron checkout -q "$VLLM_NEURON_REF"
               echo "PROVENANCE vllm-neuron: $(git -C /tmp/vllm-neuron rev-parse HEAD) — $(git -C /tmp/vllm-neuron log -1 --pretty=%s)"
-              VLLM_TARGET_DEVICE=empty python3 -m pip install -q --no-build-isolation \
-                --extra-index-url https://pip.repos.neuron.amazonaws.com -e /tmp/vllm-neuron 2>&1 | tail -3
+              # vllm-neuron itself is the container's 0.32.0.1.3.0; only the contrib model is installed.
               # Muse-Glimmer is a vllm-neuron contrib model: its package registers it in every process.
               python3 -m pip install -q -e /tmp/vllm-neuron/contrib/models/muse_glimmer 2>&1 | tail -2
               python3 -m pip install -q --no-deps -e vllm_plugin  # in-tree mode: fault injection only
@@ -84,6 +81,11 @@ spec:
               # /var/tmp go missing after a restart (NCC_EVRF059 "kernel file does not exist").
               export HF_HOME=/node-cache/hf_cache VLLM_CACHE_ROOT=/node-cache/vllm_cache NKI_COMPILE_CACHE_URL=/node-cache/nki_cache
               mkdir -p "$HF_HOME" "$VLLM_CACHE_ROOT" "$NKI_COMPILE_CACHE_URL"
+              # NKI trace/intermediate caches default to the container's /var/tmp (lost on restart):
+              # keep them on the node cache too (same as lingbot-world-v2 lbw-dit).
+              for d in nki-trace-cache-uid0 nki-intermediate-cache; do
+                mkdir -p "/node-cache/var_tmp/$d" && rm -rf "/var/tmp/$d" && ln -s "/node-cache/var_tmp/$d" "/var/tmp/$d"
+              done
               # Drop NKI index entries whose kernel binary is gone (from before the fix).
               python3 - "$VLLM_CACHE_ROOT/neuron/compile_cache/nki" <<'PY'
               import base64, glob, json, os, sys
@@ -117,8 +119,9 @@ spec:
                 --max-num-seqs 1 --max-num-batched-tokens 1024 --num-gpu-blocks-override 512 \
                 --limit-mm-per-prompt '{"image": 1, "video": 1}' \
                 --media-io-kwargs '{"video": {"num_frames": -1}}' \
+                --no-enable-prefix-caching \
                 --reasoning-parser muse_glimmer --default-chat-template-kwargs '{"reasoning_strength": "low"}' \
-                --additional-config '{"neuron_config": {"num_batched_tokens_buckets": [1024], "num_seqs_buckets": [1]}, "encoder_neuron_config": {"encoder_attention_block_size": 2048, "num_encoder_input_buckets": [1024, 1564, 1632, 2080]}}'
+                --additional-config '{"neuron_config": {"num_batched_tokens_buckets": [1024], "num_seqs_buckets": [1]}, "encoder_neuron_config": {"encoder_attention_block_size": 1024, "num_encoder_input_buckets": [1024, 1564, 1632, 2080], "encoder_cache_num_blocks": 16}}'
           ports:
             - name: http
               containerPort: 8000
@@ -176,20 +179,13 @@ spec:
             - name: MUSE_GLIMMER_PLUGIN_MODEL
               value: "0"
             - name: VLLM_NEURON_BRANCH
-              value: "muse-glimmer-30b"
+              value: "muse-glimmer-30b-deploy"
             # optional vllm-neuron commit (empty = branch head)
             - name: VLLM_NEURON_REF
-              value: ""
+              value: "eb38448dd9e745bc6b340c93cf3703abad816f90"  # write_block_ids fix for 0.32.0.1.3.0
+            # public fork of vllm-project/vllm-neuron (no token needed)
             - name: VLLM_NEURON_REPO
-              valueFrom:
-                secretKeyRef:
-                  name: vllm-neuron-git
-                  key: VLLM_NEURON_REPO
-            - name: GITHUB_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: vllm-neuron-git
-                  key: GITHUB_TOKEN
+              value: "https://github.com/yahavb/vllm-neuron.git"
             - name: REPO_URL
               value: "https://github.com/yahavb/Muse-Glimmer-30B.git"
             # pin to a validated commit
