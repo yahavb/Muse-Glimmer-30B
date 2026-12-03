@@ -1,7 +1,7 @@
 # Muse-Glimmer-30B on vLLM Neuron (trn3): long-running server for text, image and video.
 # Same settings as the validated job (muse-glimmer-30b-vllm-job.yaml). See docs/DEPLOY_VLLM.md.
 # The model is vllm-neuron's contrib Muse-Glimmer (contrib/models/muse_glimmer from the public
-# vllm-neuron, via the fork branch yahavb/vllm-neuron muse-glimmer-30b-deploy), on the container's vllm-neuron 0.32.0.1.3.0. This repo's plugin runs in in-tree mode (MUSE_GLIMMER_PLUGIN_MODEL=0):
+# vllm-neuron, yahavb/vllm-neuron main = upstream main + the 0.32.0.1.3.0 fixes), on the container's vllm-neuron 0.32.0.1.3.0. This repo's plugin runs in in-tree mode (MUSE_GLIMMER_PLUGIN_MODEL=0):
 # it registers no model and only adds the fault injection used by docs/RESILIENCE_VLLM.md.
 #
 # vLLM listens on 0.0.0.0:8000 (owner's decision): any pod in the cluster can call it at
@@ -179,10 +179,10 @@ spec:
             - name: MUSE_GLIMMER_PLUGIN_MODEL
               value: "0"
             - name: VLLM_NEURON_BRANCH
-              value: "muse-glimmer-30b-deploy"
+              value: "main"
             # optional vllm-neuron commit (empty = branch head)
             - name: VLLM_NEURON_REF
-              value: "eb38448dd9e745bc6b340c93cf3703abad816f90"  # write_block_ids fix for 0.32.0.1.3.0
+              value: "58fe9d71d1bf92540c278e0b03e2bdca680c13c0"  # fork main: upstream main + write_block_ids + hf_kwargs fixes for 0.32.0.1.3.0
             # public fork of vllm-project/vllm-neuron (no token needed)
             - name: VLLM_NEURON_REPO
               value: "https://github.com/yahavb/vllm-neuron.git"
