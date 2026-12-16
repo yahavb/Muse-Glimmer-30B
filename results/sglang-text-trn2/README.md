@@ -1,5 +1,27 @@
 # Muse-Glimmer-30B text serving on trn2: SGLang (sglang-neuron) vs vLLM Neuron
 
+## Toward the decode ceiling (2026-12-16, trn2, TP=8, LNC2, same client and settings)
+
+Ceiling (estimate): a decode step reads 6.76 GB per rank (the weights; KV is small at this context). At trn2's
+2.9 TB/s per chip, 725 GB/s per logical core, that is 9.3 ms, about 107 tok/s. Measured: 14.6 ms per step,
+467 GB/s (64%). Device profile of one decode step (rank 0, 4 steps, sglang-neuron 45ea3f1), engine-busy span per
+operation against its weight-byte floor: attention kernel 3.27 ms (floor 0.73), MLP gate_up 4.10 + down 2.09 ms
+(floor 7.15, its loads overlap other work), attention output gate + o_proj 1.71 ms (floor 0.98), all-reduces 1.39 ms,
+waits with no source line 3.83 ms, norms 0.59 ms, lm_head 0.35 ms.
+
+| Change | Decode | 256-token answer | Known answers / repeats | GSM8K (100) | Kept |
+| --- | --- | --- | --- | --- | --- |
+| baseline (sglang-neuron 45ea3f1, the job's defaults) | 70.05 tok/s | 3.85 s | pass / identical | 0.99 | - |
+| control on mg-opt2 (decode-opt + the flags below, all off) | 69.92 tok/s | 3.86 s | pass / identical | 0.99 | - |
+| `SGLANG_NEURON_DECODE_CONTEXTS=512` (a 512-token decode graph beside the 2048 one) | 70.63 tok/s | 3.82 s | pass / identical | 0.99 | yes (+1.0%) |
+| `MUSE_GLIMMER_TKG_MLP=1` (decode MLP through nkilib `mlp`) | 65.59 tok/s | 4.10 s | pass / identical | not run | no (-6%) |
+| TP=16 at LNC1 (`m-lnc1`, `MUSE_GLIMMER_LOGICAL_NC=1`) | 67.08 tok/s | 4.03 s | pass / identical | not run | no (-4%) |
+| static DMA for the decode weights (`MUSE_GLIMMER_EXTRA_CC_ARGS=--internal-disable-dge-levels=io`) | 64.30 tok/s (spread 3.2) | 4.20 s | pass / identical | 0.99 | no (-8%) |
+
+Microbench (one logical core, T=1, H=6656, I=2496, bf16, 20 chained layers): torch MLP 0.155 ms a layer (642 GB/s,
+89% of 725), nkilib `mlp` 0.152 ms: the MLP alone is near its floor. With `DECODE_CONTEXTS` the free-text answer
+differs from the control's (the kernel sums a shorter masked row); known answers and GSM8K hold.
+
 ## Current (2026-11-18, sglang-neuron 266a248, Muse job defaults, same node and settings as below)
 
 | Server | Time to first token | Decode | 256-token answer | GSM8K (100 questions) |
