@@ -22,6 +22,26 @@ Microbench (one logical core, T=1, H=6656, I=2496, bf16, 20 chained layers): tor
 89% of 725), nkilib `mlp` 0.152 ms: the MLP alone is near its floor. With `DECODE_CONTEXTS` the free-text answer
 differs from the control's (the kernel sums a shorter masked row); known answers and GSM8K hold.
 
+Also tried on trn2 with `DECODE_CONTEXTS=512` (control 70.75 tok/s, GSM8K 0.99), none kept: compute/collective
+overlap (`--tensorizer-options=--enable-ccop-compute-overlap`) 70.75; `--enable-annotate-fsdp-cc=false` 70.75;
+K loaded without the DMA transpose 70.75; the kernel's no-QK-swap layout 70.74; QKV weights on hardware DGE 67.95;
+QKV weights on static descriptors 68.48; QKV projection in torch before the kernel 68.84.
+
+## Toward the decode ceiling on trn3 (2026-12-16, trn3, LNC2, same client and settings)
+
+Measured stream on one trn3 logical core: torch 912 GB/s, nkilib `mlp` 951 GB/s. Ceiling (estimate) at TP=8:
+6.76 GB / 951 GB/s = 7.1 ms, about 141 tok/s; at TP=16 the bytes per rank halve, so about 3.6 ms plus collectives.
+
+| Change | Decode | 256-token answer | Known answers / repeats | GSM8K (100) | Kept |
+| --- | --- | --- | --- | --- | --- |
+| TP=8 on 2 devices (`m-lnc2`), `DECODE_CONTEXTS=512` | 87.63 tok/s | 3.08 s | pass / identical | 0.98 | - |
+| `MUSE_GLIMMER_TKG_MLP=1` | 84.36 tok/s | - | pass / identical | 0.97 | no (-3.7%) |
+| `MUSE_GLIMMER_EXP_ACT=1` (gate sigmoid and MLP silu as exp + reciprocal) | 87.56 tok/s | 3.08 s | pass / identical | 0.98 | no (no change) |
+| TP=16 on 4 devices (`l-lnc2`), `DECODE_CONTEXTS=512` | 118.44 tok/s | 2.29 s | pass / identical | 0.98 | yes (+35%, twice the devices) |
+
+TP=8 profile (one decode step): 11.54 ms, 588 GB/s per rank (62% of the stream ceiling); MLP 6.19 ms (floor 5.45),
+attention kernel about 4.0 ms, attention output gate + o_proj 1.51 ms, norms 0.66 ms, lm_head 0.28 ms.
+
 ## Current (2026-11-18, sglang-neuron 266a248, Muse job defaults, same node and settings as below)
 
 | Server | Time to first token | Decode | 256-token answer | GSM8K (100 questions) |
