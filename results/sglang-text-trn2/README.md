@@ -38,6 +38,15 @@ Measured stream on one trn3 logical core: torch 912 GB/s, nkilib `mlp` 951 GB/s.
 | `MUSE_GLIMMER_TKG_MLP=1` | 84.36 tok/s | - | pass / identical | 0.97 | no (-3.7%) |
 | `MUSE_GLIMMER_EXP_ACT=1` (gate sigmoid and MLP silu as exp + reciprocal) | 87.56 tok/s | 3.08 s | pass / identical | 0.98 | no (no change) |
 | TP=16 on 4 devices (`l-lnc2`), `DECODE_CONTEXTS=512` | 118.44 tok/s | 2.29 s | pass / identical | 0.98 | yes (+35%, twice the devices) |
+| TP=16, `DECODE_CONTEXTS=256,512` (same node as above; second node 119.00 vs 118.60) | 118.83 tok/s | 2.28 s | pass / identical | 0.98 | yes (+0.3%) |
+| TP=32 on 8 devices (`xl-lnc2`) | 116.35 tok/s | 2.31 s | pass / identical | 0.98 | no (slower than TP=16) |
+| vLLM at TP=16 (attention kernel + in-kernel KV write) | 112.27 tok/s | 2.38 s | pass / identical | 0.97 | held (GSM8K) |
+
+At TP=16 these changed nothing (control 118.44-118.60, same-node repeat 0.01 tok/s): backend
+`--enable-dma-desc-reuse`, `--enable-dma-prefetch`, `--enable-dma-bw-sharing`, the hardware-DGE trigger-engine
+options, `-O3`, gate and up as two matmuls (`MUSE_GLIMMER_SPLIT_MLP`); the nkilib `mlp` was slower (114.23).
+TP=16 profile (one decode step): 8.54 ms; MLP 3.66 ms (floor about 2.73, estimate), waits 2.59 ms (GpSimd 1.67 of
+it, issuing and waiting on the MLP's weight copies), attention output gate + o_proj 0.83 ms, norms 0.61 ms.
 
 TP=8 profile (one decode step): 11.54 ms, 588 GB/s per rank (62% of the stream ceiling); MLP 6.19 ms (floor 5.45),
 attention kernel about 4.0 ms, attention output gate + o_proj 1.51 ms, norms 0.66 ms, lm_head 0.28 ms.
