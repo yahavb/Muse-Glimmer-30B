@@ -41,6 +41,18 @@ Measured stream on one trn3 logical core: torch 912 GB/s, nkilib `mlp` 951 GB/s.
 | TP=16, `DECODE_CONTEXTS=256,512` (same node as above; second node 119.00 vs 118.60) | 118.83 tok/s | 2.28 s | pass / identical | 0.98 | yes (+0.3%) |
 | TP=32 on 8 devices (`xl-lnc2`) | 116.35 tok/s | 2.31 s | pass / identical | 0.98 | no (slower than TP=16) |
 | vLLM at TP=16 (attention kernel + in-kernel KV write) | 112.27 tok/s | 2.38 s | pass / identical | 0.97 | held (GSM8K) |
+| TP=32 on 4 devices at LNC1 (`l-lnc1`), `DECODE_CONTEXTS=256,512` | 108.75 tok/s | - | pass / identical | 0.98 | no (slower than TP=16) |
+| TP=16, QKV projection in torch before the kernel (`MUSE_GLIMMER_TKG_QKV_OUTSIDE=1`) | 118.21 tok/s | 2.29 s | pass / identical | - | no |
+
+All-reduces at TP=32 (LNC1 profile): 105 a step, median 20.5 us each, about 2.15 ms a step (TP=16: 10.1 us, about
+1.06 ms). Overlapping them with the next weight loads, tested as microbenchmarks on 32 ranks at TP=32 shapes
+(52 layers, one NKI kernel per layer): in torch, all-reduces alone 2.22 ms, MLP matmuls alone 3.01 ms, both 5.14 ms
+(no overlap). A fused NKI kernel for the block after attention (both all-reduces in the kernel, three norms, two
+residual adds, the MLP; output within 0.02 of torch after 52 layers): 116.7 us a layer against torch's 114.5; with
+the all-reduces replaced by plain copies, 72.7 us. The all-reduces stay exposed (about 44 us a layer) inside one
+kernel too, so this idea is refuted. Issuing the all-reduce first or on a single row changed nothing (116.9-118.9).
+Weight copies issued from the Scalar engine cost that engine 1.38 ms over 52 layers (136.2 us a layer); issued from
+GpSimd only, as torch does, 116.7.
 
 At TP=16 these changed nothing (control 118.44-118.60, same-node repeat 0.01 tok/s): backend
 `--enable-dma-desc-reuse`, `--enable-dma-prefetch`, `--enable-dma-bw-sharing`, the hardware-DGE trigger-engine
