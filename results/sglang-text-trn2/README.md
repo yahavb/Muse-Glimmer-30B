@@ -43,6 +43,30 @@ Measured stream on one trn3 logical core: torch 912 GB/s, nkilib `mlp` 951 GB/s.
 | vLLM at TP=16 (attention kernel + in-kernel KV write) | 112.27 tok/s | 2.38 s | pass / identical | 0.97 | held (GSM8K) |
 | TP=32 on 4 devices at LNC1 (`l-lnc1`), `DECODE_CONTEXTS=256,512` | 108.75 tok/s | - | pass / identical | 0.98 | no (slower than TP=16) |
 | TP=16, QKV projection in torch before the kernel (`MUSE_GLIMMER_TKG_QKV_OUTSIDE=1`) | 118.21 tok/s | 2.29 s | pass / identical | - | no |
+| TP=16, decode MLP as one LNC2 NKI kernel (`MUSE_GLIMMER_MY_MLP=1`, per-core padded weights) | 117.04 tok/s | - | pass / identical | 0.99 | no (-1.5%) |
+| TP=16, `--chunked-prefill-size 512` (time to first token 0.132 s vs 0.138) | 118.85 tok/s | 2.28 s | pass / identical | 0.96 | no (GSM8K) |
+| vLLM at TP=16 on the SDK 2.33 image (same as SGLang) | 110.14 tok/s | 2.43 s | pass / identical | 0.98 | reference |
+
+More measured at TP=16 shapes (LNC2, 26 layers a graph, one rank; each bench time includes about 12 us a layer of
+graph launch and copy, estimate):
+
+- The MLP is limited by its weight stream, not by compute: an NKI MLP that only loads the weights takes 59.4 us a
+  layer, the full one 62.9 (torch 69.3). Loads alternating between the Sync and GpSimd DMA queues reach 59.4 with
+  full compute, but only with weights pre-tiled per partition (77.9 in the model's layout). In the model, the
+  separate MLP kernel saves about 6 us a layer but the phase before it grows about 9 us (its weight stream cannot
+  start before its input), hence the 117.04 above.
+- An NKI MLP issued inside the same kernel before nkilib's attention overlaps it by about 12 us a layer only when its
+  weights use a different DMA queue than the attention's (96.3 against 64.4 + 44.0). Using that needs the
+  all-reduces in the kernel, and an in-kernel all-reduce at LNC2 returns zeros (HBM buffers) or fails to schedule
+  (SBUF or shared HBM buffers). Not pursued at TP=16.
+- All-reduce at TP=16 (104 chained, with a scale op): 14.7 us at 128 values, 16.7 at 6656, 22.2 at 26624, so about
+  14 us is fixed. The runtime's algorithm switches (mesh, recursive doubling, kangaring, hierarchical, hybrid ring)
+  all give 16.8-17.4 us.
+- The attention kernel takes about 32 us a layer on the device; its QKV matmul is the largest line (about 16 us).
+- Four tokens a step cost the MLP the same as one (73.0 against 73.9 us a layer). Prompt-lookup speculation on the
+  saved answers would accept about 1.1 tokens a step; the checkpoint has no draft heads.
+- Time to first token: a one-token request spends about 100 ms in the prefill forward. Halving the context (1024)
+  saves 5.6 ms, a 512-token chunk 6 ms: the prefill cost is mostly fixed, not yet explained.
 
 All-reduces at TP=32 (LNC1 profile): 105 a step, median 20.5 us each, about 2.15 ms a step (TP=16: 10.1 us, about
 1.06 ms). Overlapping them with the next weight loads, tested as microbenchmarks on 32 ranks at TP=32 shapes
