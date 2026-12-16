@@ -45,6 +45,13 @@ Measured stream on one trn3 logical core: torch 912 GB/s, nkilib `mlp` 951 GB/s.
 At TP=16 these changed nothing (control 118.44-118.60, same-node repeat 0.01 tok/s): backend
 `--enable-dma-desc-reuse`, `--enable-dma-prefetch`, `--enable-dma-bw-sharing`, the hardware-DGE trigger-engine
 options, `-O3`, gate and up as two matmuls (`MUSE_GLIMMER_SPLIT_MLP`); the nkilib `mlp` was slower (114.23).
+Also at TP=16 with `DECODE_CONTEXTS=256,512` (control 118.83 / 119.00 on two nodes), none kept: static DMA for the
+decode weights 81.06; attention in torch instead of the kernel (`MUSE_GLIMMER_TKG_ATTN=0`) 73.10; the decode mask
+built once a step and shared by every layer (`MUSE_GLIMMER_TKG_FULL_MASK`) 118.83 and the repeats differ; a
+128-token decode graph as well 118.82; the kernel without QK-swap 119.00.
+Per layer (profile of the kept config, tensor-engine markers): the attention part takes 67 us against about 14 us of
+weight reads (estimate), the MLP part 84 us against about 52 us. DMA runs at 93 GB/s per physical core in the
+attention part and 309 GB/s in the MLP part: the MLP's weight loads do not start under the attention kernel.
 TP=16 profile (one decode step): 8.54 ms; MLP 3.66 ms (floor about 2.73, estimate), waits 2.59 ms (GpSimd 1.67 of
 it, issuing and waiting on the MLP's weight copies), attention output gate + o_proj 0.83 ms, norms 0.61 ms.
 
