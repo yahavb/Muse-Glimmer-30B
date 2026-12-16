@@ -9,15 +9,15 @@ the same decode attention kernel in both ports (one request, 256-token greedy an
 
 | Stack | Hardware | Time to first token | Decode | 256-token answer | GSM8K (100) |
 | --- | --- | --- | --- | --- | --- |
-| vLLM + vllm-neuron | trn2, TP=8 on 2 devices | 0.182 s | 66.59 tok/s | 4.01 s | 0.96 |
+| vLLM + vllm-neuron | trn2, TP=8 on 2 devices | **0.186 s** | 66.30 tok/s | 4.03 s | 0.95 |
 | **SGLang + sglang-neuron** | trn2, TP=8 on 2 devices | 0.212 s | **70.75 tok/s** | **3.82 s** | **0.99** |
 | vLLM + vllm-neuron | trn3, TP=16 on 4 devices | **0.111 s** | 110.14 tok/s | 2.43 s | **0.98** |
 | **SGLang + sglang-neuron** | trn3, TP=16 on 4 devices | 0.138 s | **118.83 tok/s** | **2.28 s** | **0.98** |
 
-SGLang decodes 6-8% faster than vLLM on both instance types and scores at least as well on GSM8K; vLLM reaches the
+SGLang decodes 7-8% faster than vLLM on both instance types and scores at least as well on GSM8K; vLLM reaches the
 first token sooner. Both ports use nkilib's `attention_block_tkg` with the K/V write in the kernel. The trn2 pair ran on
-one node; on trn3, SGLang gives 119.00 tok/s on the node of the vLLM run. The trn3 rows share one SDK (2.33); on the newer vLLM image (SDK 2.34) vLLM decodes at 112.27 tok/s,
-still 5% behind. TODO before publishing: the trn2 vLLM row is from SDK 2.34; rerun it on SDK 2.33.
+one node; on trn3, SGLang gives 119.00 tok/s on the node of the vLLM run. All rows use one SDK (2.33). On the newer vLLM image (SDK 2.34) vLLM decodes at 66.59 tok/s on trn2
+and 112.27 on trn3, still behind.
 
 - **One model port, two stacks.** The same plain-PyTorch Muse-Glimmer decoder runs in both, each joining as its
   framework's own plugin package, with vLLM and SGLang themselves unmodified.
@@ -27,10 +27,10 @@ still 5% behind. TODO before publishing: the trn2 vLLM row is from SDK 2.34; rer
   found that its K/V write copied each layer's 2 MB cache slice to store one token. Moving the decode attention to
   nkilib's `attention_block_tkg` kernel, which writes one slot in place, took SGLang from 44.64 to 69.61 tok/s, with
   GSM8K at 0.99. Ported to vLLM, the same kernel took it from 60.16 to 66.59 tok/s.
-- **Head to head, SGLang leads.** With the kernel in both, SGLang decodes 6% faster on trn2 (70.75 against 66.59
-  tok/s) and 8% faster on trn3 (118.83 against 110.14 tok/s, same SDK). On trn3 both score 0.98 on GSM8K. vLLM's
-  0.96 on trn2 is not a quality gap: one miss is a correct answer written as "6.00" that the scorer reads as 0, the
-  rest are greedy paths that diverge in bf16.
+- **Head to head, SGLang leads.** With the kernel in both, SGLang decodes 7% faster on trn2 (70.75 against 66.30
+  tok/s) and 8% faster on trn3 (118.83 against 110.14 tok/s), on the same SDK. On trn3 both score 0.98 on GSM8K.
+  vLLM's 0.95 on trn2 is partly the scorer: in an earlier vLLM run, one miss was a correct answer written as "6.00"
+  that the scorer reads as 0; the other misses are greedy paths that diverge in bf16.
 - **Native PyTorch too.** The upstream Hugging Face code runs on TorchNeuron with `torch.compile(fullgraph=True)`:
   15.2 tok/s on trn3 at TP=2, with text, image and video.
 
@@ -266,7 +266,7 @@ request with a 256-token greedy answer, trn2, TP=8 on 2 devices (LNC2). vLLM 12.
 | SGLang + sglang-neuron, decode attention kernel | 0.209 s | 69.61 tok/s | 3.87 s | 0.99 |
 
 These rows compare the ports as they stood in section 5, before the kernel reached vLLM. With the kernel (and the K/V
-write in it) in both ports, SGLang decodes 6% faster on trn2 (70.75 against 66.59 tok/s) and 8% faster on trn3 at
+write in it) in both ports, SGLang decodes 7% faster on trn2 (70.75 against 66.30 tok/s) and 8% faster on trn3 at
 TP=16 (118.83 against 110.14 tok/s); see the TL;DR table.
 
 Accuracy held. The known-answer prompts are identical on every build. GSM8K stays between 0.95 and 0.99, where one
