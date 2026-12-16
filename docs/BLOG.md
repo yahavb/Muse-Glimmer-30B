@@ -15,8 +15,8 @@ the same decode attention kernel in both ports (one request, 256-token greedy an
 | **SGLang + sglang-neuron** | trn3, TP=16 on 4 devices | 0.138 s | **118.83 tok/s** | **2.28 s** | **0.98** |
 
 SGLang decodes 6-8% faster than vLLM on both instance types and scores at least as well on GSM8K; vLLM reaches the
-first token sooner. Both ports use nkilib's `attention_block_tkg` with the K/V write in the kernel. Each pair ran on
-the same node. The trn3 rows share one SDK (2.33); on the newer vLLM image (SDK 2.34) vLLM decodes at 112.27 tok/s,
+first token sooner. Both ports use nkilib's `attention_block_tkg` with the K/V write in the kernel. The trn2 pair ran on
+one node; on trn3, SGLang gives 119.00 tok/s on the node of the vLLM run. The trn3 rows share one SDK (2.33); on the newer vLLM image (SDK 2.34) vLLM decodes at 112.27 tok/s,
 still 5% behind. TODO before publishing: the trn2 vLLM row is from SDK 2.34; rerun it on SDK 2.33.
 
 - **One model port, two stacks.** The same plain-PyTorch Muse-Glimmer decoder runs in both, each joining as its
