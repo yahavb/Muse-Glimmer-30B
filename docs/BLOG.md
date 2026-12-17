@@ -43,6 +43,29 @@ and 112.27 on trn3, still behind.
 Both stacks ran on the same node, with the same device claim and the same clients; every number links to the job that
 produced it.
 
+**Under load, the lead grows.** With more users on one server, SGLang serves more tokens per second at every
+load we ran, from 2% more at 1 user to 15% more at 32 users (1,042 against 903 tokens per second), while each user
+also gets faster answers. Both keep GSM8K at 0.97-0.98 with 8 to 32 requests in flight.
+
+![Total tokens per second against tokens per second per user, SGLang and vLLM on trn3](figures/sglang-vs-vllm-load.svg)
+
+<details><summary>Load numbers</summary>
+
+trn3, TP=16 on 4 devices, SDK 2.33, the same decode attention kernel; 512-token prompt, 256-token answer, 4×C
+requests with at most C in flight (`sglang.bench_serving` and `vllm bench serve`, random tokens). One server per C,
+built for C sequences. SGLang ran on one trn3 node and vLLM on another.
+
+| Users at once (C) | SGLang total tok/s | SGLang tok/s per user | vLLM total tok/s | vLLM tok/s per user | SGLang vs vLLM |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 107 | 113 | 106 | 109 | +2% |
+| 2 | 174 | 92 | 171 | 89 | +2% |
+| 4 | 324 | 88 | 303 | 81 | +7% |
+| 8 | 527 | 76 | 484 | 66 | +9% |
+| 16 | 779 | 59 | 699 | 50 | +11% |
+| 32 | 1042 | 43 | 903 | 34 | +15% |
+
+</details>
+
 ## Introduction
 
 Muse-Glimmer-30B is a 30B vision-language model: text, image and video in, text out. We run it on AWS Trainium three

@@ -94,6 +94,28 @@ it, issuing and waiting on the MLP's weight copies), attention output gate + o_p
 TP=8 profile (one decode step): 11.54 ms, 588 GB/s per rank (62% of the stream ceiling); MLP 6.19 ms (floor 5.45),
 attention kernel about 4.0 ms, attention output gate + o_proj 1.51 ms, norms 0.66 ms, lm_head 0.28 ms.
 
+## Under load: SGLang vs vLLM on trn3 (2026-12-17, TP=16, LNC2, SDK 2.33)
+
+One server per concurrency C, built for C sequences (SGLang `--max-running-requests C`, sglang-neuron 9c69b63;
+vLLM `--max-num-seqs C`, `num_seqs_buckets [C]`, KV blocks 256·C+256 so all C fit, vllm-neuron muse-tkg-attn).
+Client: random tokens, 512 in / 256 out, 4·C prompts, at most C in flight (`sglang.bench_serving`,
+`vllm bench serve --ignore-eos`). Per-user speed is 1000 / median TPOT. vLLM's server log shows all C running at once.
+
+| C | SGLang total tok/s | SGLang median TPOT ms | vLLM total tok/s | vLLM median TPOT ms | GSM8K-100 SGLang / vLLM |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 107.39 | 8.88 | 105.54 | 9.18 | |
+| 2 | 174.13 | 10.87 | 170.60 | 11.22 | |
+| 4 | 323.54 | 11.37 | 302.91 | 12.40 | |
+| 8 | 527.27 | 13.23 | 483.65 | 15.08 | 0.98 / 0.98 |
+| 16 | 778.75 | 16.85 | 699.11 | 20.00 | 0.98 / 0.98 |
+| 32 | 1041.99 | 23.01 | 903.43 | 29.27 | 0.97 / 0.97 |
+
+- A vLLM server built for 1-32 sequences in one (buckets [1,2,4,8,16,32], 4096 KV blocks) is slower at low load:
+  81.42 tok/s total at C=1 (TPOT 11.96 ms) and 84.55 tok/s single-request decode, against 105.54 / 110.14 when built
+  for one sequence. With 4096 blocks it also ran at most 15 requests (vLLM reserves the full 2048-token context per
+  sequence), so its C=32 point was 650.70. Not used in the chart.
+- A vLLM C=2 server with 512 KV blocks ran one request at a time (89.87 tok/s); rerun with 768 blocks above.
+
 ## Current (2026-11-18, sglang-neuron 266a248, Muse job defaults, same node and settings as below)
 
 | Server | Time to first token | Decode | 256-token answer | GSM8K (100 questions) |
