@@ -6,6 +6,12 @@
 Muse-Glimmer-30B serves on Trainium through both major open serving stacks, each with its native Neuron plugin. With
 the same decode attention kernel in both ports (one request, 256-token greedy answer):
 
+![SGLang decodes 7-8% faster than vLLM on trn2 and trn3](figures/sglang-vs-vllm-decode.svg)
+
+Both score well on GSM8K (SGLang 0.99 and 0.98, vLLM 0.95 and 0.98); vLLM reaches the first token a little sooner.
+
+<details><summary>All numbers</summary>
+
 | Stack | Hardware | Time to first token | Decode | 256-token answer | GSM8K (100) |
 | --- | --- | --- | --- | --- | --- |
 | vLLM + vllm-neuron | trn2, TP=8 on 2 devices | **0.186 s** | 66.30 tok/s | 4.03 s | 0.95 |
@@ -13,8 +19,9 @@ the same decode attention kernel in both ports (one request, 256-token greedy an
 | vLLM + vllm-neuron | trn3, TP=16 on 4 devices | **0.111 s** | 110.14 tok/s | 2.43 s | **0.98** |
 | **SGLang + sglang-neuron** | trn3, TP=16 on 4 devices | 0.138 s | **118.83 tok/s** | **2.28 s** | **0.98** |
 
-SGLang decodes 7-8% faster than vLLM on both instance types and scores at least as well on GSM8K; vLLM reaches the
-first token sooner. Both ports use nkilib's `attention_block_tkg` with the K/V write in the kernel. The trn2 pair ran on
+</details>
+
+Both ports use nkilib's `attention_block_tkg` with the K/V write in the kernel. The trn2 pair ran on
 one node; on trn3, SGLang gives 119.00 tok/s on the node of the vLLM run. All rows use one SDK (2.33). On the newer vLLM image (SDK 2.34) vLLM decodes at 66.59 tok/s on trn2
 and 112.27 on trn3, still behind.
 
