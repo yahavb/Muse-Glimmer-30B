@@ -1,6 +1,5 @@
-# Serving Muse-Glimmer-30B on AWS Trainium with Native PyTorch, vLLM and SGLang
+# Serving Muse-Glimmer-30B on AWS Trainium with Native PyTorch and SGLang
 
-Yahav, November 18, 2026
 
 ## TL;DR
 
@@ -380,8 +379,3 @@ neuron-explorer view -n <decode.neff> -s <profile.ntff> --output-format summary-
 neuron-explorer view -n <decode.neff> -s <profile.ntff> --output-format parquet --output-file pq --ignore-event-trace
 ```
 
-## Acknowledgments
-
-Thanks to the TorchNeuron, vllm-neuron and sglang-neuron teams for platform plugins that let a new model join as one
-package, and to the SGLang community for already carrying Muse-Glimmer's config, reasoning parser and language-only
-mode.
