@@ -1,0 +1,190 @@
+# vLLM baseline for Muse-Glimmer-30B with image and video input on trn3, TP=16 on 4 devices (l-lnc2),
+# measured with scripts/muse_bench.py (the same client runs against SGLang).
+# Stack: DLC 0.32.0.1.3.0 (SDK 2.34) as the trn2 demo deploy; vllm-neuron fork branch muse-tkg-attn
+# (fa94e71 = main 7d5031c + the decode attention kernel and its in-kernel K/V write: the trn3 TP=16
+# vLLM rows of docs/BLOG.md), contrib model only installed over the container's vllm-neuron.
+# Two servers in turn: one built for 1 sequence (the blog's trn3 setting; C=1 and the vision cost),
+# then one built for 13 (C=1, 6, 13). Each: start, correctness check (image and clip answers and
+# their prompt token counts), benchmark, stop. NEFFs / weights on the node cache (hostPath).
+#
+#   K="kubectl --context yahavb-Isengard@KEEP-trn3-dev1.us-east-2.eksctl.io"
+#   $K apply -f muse-glimmer-30b-vllm-bench-job.yaml; $K logs -f job/mg-vllm-bench
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mg-vllm-bench
+  namespace: default
+  labels: {owner: yahavb-mg-loop}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {owner: yahavb-mg-loop, app: mg-vllm-bench}
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        node-type: trn3-dev1
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [ip-192-168-192-9.us-east-2.compute.internal, ip-192-168-192-72.us-east-2.compute.internal]
+      tolerations:
+        - {key: node.kubernetes.io/unschedulable, operator: Exists, effect: NoSchedule}
+      resourceClaims:
+        - name: neurons
+          resourceClaimTemplateName: l-lnc2
+      initContainers:
+        - name: neuron-healthcheck
+          image: public.ecr.aws/neuron/neuron-observer:0.2.0
+          command: ["sh", "-c"]
+          args:
+            - |
+              ls /dev/neuron*
+              neuron-observer health-check --test matmul
+          env:
+            - {name: NEURON_RT_ALLOW_LEGACY_NEFF, value: "1"}
+          resources:
+            claims: [{name: neurons}]
+      containers:
+        - name: vllm
+          image: public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - "-ec"
+            - |
+              set -euo pipefail
+              JOB_T0=$(date +%s); export STEP_TIMES=/tmp/step_times.tsv; : > "$STEP_TIMES"
+              t_mark() {
+                local now; now=$(date +%s)
+                [ -n "${T_NAME:-}" ] && printf '%s\t%s\n' "$((now - T_START))" "$T_NAME" >> "$STEP_TIMES"
+                T_NAME="$1"; T_START=$now
+              }
+              t_mark "clone repos + install contrib model"
+              cd /tmp && git clone -q -b "$BRANCH" "$REPO_URL" repo && cd repo
+              echo "PROVENANCE bench repo: $BRANCH $(git rev-parse HEAD) — $(git log -1 --pretty=%s | cut -c1-100)"
+              AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+              git -c http.extraHeader="Authorization: Basic $AUTH" clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_URL" /tmp/vllm-neuron
+              unset AUTH GITHUB_TOKEN
+              git -C /tmp/vllm-neuron checkout -q "$VLLM_NEURON_REF"
+              echo "PROVENANCE vllm-neuron: $VLLM_NEURON_BRANCH $(git -C /tmp/vllm-neuron rev-parse HEAD) — $(git -C /tmp/vllm-neuron log -1 --pretty=%s)"
+              python3 -m pip install -q -e /tmp/vllm-neuron/contrib/models/muse_glimmer 2>&1 | tail -2
+              command -v ffmpeg >/dev/null || python3 -m pip install -q imageio-ffmpeg 2>&1 | tail -1
+              python3 -m pip freeze 2>/dev/null | grep -iE "^(vllm|vllm.neuron|torch|libtorch-neuronx-lite|neuronx-cc|transformers)==|muse" | sed 's/^/PROVENANCE pip: /' || true
+              env | grep -E "^MUSE_GLIMMER_|^NEURON_CC_FLAGS|^VLLM_NEURON_BACKEND" | sed 's/^/PROVENANCE env: /'
+
+              t_mark "node cache + model weights"
+              export HF_HOME=/node-cache/hf_cache VLLM_CACHE_ROOT=/node-cache/vllm_cache NKI_COMPILE_CACHE_URL=/node-cache/nki_cache
+              mkdir -p "$HF_HOME" "$VLLM_CACHE_ROOT" "$NKI_COMPILE_CACHE_URL"
+              for d in nki-trace-cache-uid0 nki-intermediate-cache; do
+                mkdir -p "/node-cache/var_tmp/$d" && rm -rf "/var/tmp/$d" && ln -s "/node-cache/var_tmp/$d" "/var/tmp/$d"
+              done
+              python3 - "$VLLM_CACHE_ROOT/neuron/compile_cache/nki" <<'PY'
+              import base64, glob, json, os, sys
+              for f in glob.glob(os.path.join(sys.argv[1], "*.json")):
+                  try:
+                      b = json.loads(base64.b64decode(json.load(open(f))["dumped_config"]))["klir_binary"]["binary"]
+                  except Exception:
+                      continue
+                  if not os.path.exists(b):
+                      for x in (f, f[:-5] + ".lock"):
+                          if os.path.exists(x):
+                              os.remove(x)
+                      print(f"dropped stale NKI index {os.path.basename(f)} (missing {b})")
+              PY
+              NEFF_DIR="$VLLM_CACHE_ROOT/neuron/native_neff_cache"
+              echo "NEFF cache at start: $(find "$NEFF_DIR" -name '*.neff' 2>/dev/null | wc -l) NEFFs"
+              MODEL_DIR=$(python3 -c 'from huggingface_hub import snapshot_download; print(snapshot_download("meta-models/Muse-Glimmer-30B"))')
+              echo "MODEL_DIR=$MODEL_DIR"
+
+              serve() {  # $1 max seqs, $2 seq buckets, $3 KV blocks, $4 encoder cache blocks, $5 log
+                vllm serve "$MODEL_DIR" --served-model-name meta-models/Muse-Glimmer-30B Muse-Glimmer-30B \
+                  --host 127.0.0.1 --port 8000 --tensor-parallel-size 16 --max-model-len 2048 \
+                  --max-num-seqs "$1" --max-num-batched-tokens 1024 --num-gpu-blocks-override "$3" \
+                  --limit-mm-per-prompt '{"image": 1, "video": 1}' --media-io-kwargs '{"video": {"num_frames": -1}}' \
+                  --no-enable-prefix-caching \
+                  --reasoning-parser muse_glimmer --default-chat-template-kwargs '{"reasoning_strength": "low"}' \
+                  --additional-config "{\"neuron_config\": {\"num_batched_tokens_buckets\": [1024], \"num_seqs_buckets\": $2}, \"encoder_neuron_config\": {\"encoder_attention_block_size\": 1024, \"num_encoder_input_buckets\": [1024, 1564, 1632, 2080], \"encoder_cache_num_blocks\": $4}}" \
+                  > "$5" 2>&1 &
+                SERVER=$!
+                for _ in $(seq 1 720); do
+                  curl -sf http://127.0.0.1:8000/health >/dev/null 2>&1 && break
+                  kill -0 "$SERVER" 2>/dev/null || { echo "SERVER EXITED"; grep -nE "Error|error:|Traceback" "$5" | head -40; tail -40 "$5"; exit 1; }
+                  sleep 10
+                done
+                curl -sf http://127.0.0.1:8000/health >/dev/null || { echo "SERVER NOT READY"; tail -60 "$5"; exit 1; }
+                echo "server ready (max seqs $1); NEFFs now $(find "$NEFF_DIR" -name '*.neff' 2>/dev/null | wc -l)"
+                grep -iE "encoder|vision|bucket|KV cache|blocks|compil" "$5" | grep -viE "warn" | tail -12 || true
+              }
+              stop() {
+                kill "$SERVER" 2>/dev/null || true; wait "$SERVER" 2>/dev/null || true
+                echo "── server log $1: errors"; grep -iE "traceback|error" "$1" | grep -v "error_" | head -10 || true
+                echo "── server log $1: encoder / mm timing lines"; grep -iE "encoder|vision|mm_|multimodal" "$1" | grep -iE "[0-9] ?(ms|s)\b|time" | tail -15 || true
+                echo "── server log $1: running / waiting"; grep -E "Running: [0-9]+ reqs" "$1" | awk '{for(i=1;i<=NF;i++) if($i=="Running:") print $(i+1)}' | sort -n | uniq -c | tail -5 || true
+              }
+              BENCH="python3 scripts/muse_bench.py --url http://127.0.0.1:8000 --model Muse-Glimmer-30B --max-tokens 256"
+
+              t_mark "server 1 seq: load + compile + warmup"
+              echo "════════ SERVER 1 SEQ (TP=16) ════════"
+              serve 1 "[1]" 512 16 /tmp/server1.log
+              t_mark "server 1 seq: correctness check (also runs the 644x476 and 8x480x368 vision graphs)"
+              $BENCH --check --label s1 --json /tmp/check1.json || { echo "CHECK FAILED"; stop /tmp/server1.log; exit 1; }
+              t_mark "server 1 seq: vision cost + bench C=1"
+              $BENCH --vcost --bench --modes text,image,video --concurrency 1 --label s1 --json /tmp/bench1.json || echo "BENCH s1 FAILED"
+              t_mark "server 1 seq: stop"
+              stop /tmp/server1.log
+
+              t_mark "server 13 seqs: load + compile + warmup"
+              echo "════════ SERVER 13 SEQS (TP=16) ════════"
+              serve 13 "[6, 13]" 3584 48 /tmp/server13.log
+              t_mark "server 13 seqs: correctness check"
+              $BENCH --check --label s13 --json /tmp/check13.json || { echo "CHECK FAILED"; stop /tmp/server13.log; exit 1; }
+              t_mark "server 13 seqs: bench C=1,6,13"
+              $BENCH --bench --modes text,image,video --concurrency 1,6,13 --label s13 --json /tmp/bench13.json || echo "BENCH s13 FAILED"
+              t_mark "server 13 seqs: stop"
+              stop /tmp/server13.log
+              t_mark ""
+              echo "════════ RESULT JSON ════════"
+              for j in /tmp/bench1.json /tmp/bench13.json; do echo "── $j"; python3 -c "import json,sys; d=json.load(open(sys.argv[1])); [r.pop('server_metrics',None) for r in d['bench']]; print(json.dumps(d['bench'])); print(json.dumps(d['vcost']))" "$j" || true; done
+              echo "════════ E2E TIMING ════════"
+              python3 scripts/print_step_times.py "$STEP_TIMES" "$(( $(date +%s) - JOB_T0 ))"
+              echo "════════ RUN DONE ════════"
+          resources:
+            claims: [{name: neurons}]
+            requests: {cpu: "32", memory: 220Gi, ephemeral-storage: 120Gi}
+            limits: {cpu: "64", memory: 400Gi, ephemeral-storage: 200Gi}
+          volumeMounts:
+            - {name: dshm, mountPath: /dev/shm}
+            - {name: node-cache, mountPath: /node-cache}
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: NEURON_CC_FLAGS, value: "--model-type=transformer"}
+            - {name: NEURON_RT_LOG_LEVEL, value: "ERROR"}
+            - {name: NEURON_CC_LOG_LEVEL, value: "ERROR"}
+            - {name: TORCH_DEVICE_BACKEND_AUTOLOAD, value: "0"}
+            - {name: VLLM_NEURON_BACKEND, value: "neuron_native"}
+            - {name: NEURON_LOGICAL_NC_CONFIG, value: "2"}
+            - {name: NEURON_SKIP_EFA_AFFINITY, value: "1"}
+            # decode attention kernel with in-kernel K/V write, one-hot KV gather (trn3 TP=16 blog rows)
+            - {name: MUSE_GLIMMER_TKG_ATTN, value: "1"}
+            - {name: MUSE_GLIMMER_TKG_KV_WRITE, value: "1"}
+            - {name: MUSE_GLIMMER_KV_ONEHOT_GATHER, value: "1"}
+            - {name: REPO_URL, value: "https://github.com/yahavb/Muse-Glimmer-30B.git"}
+            - {name: BRANCH, value: "mg-bench"}
+            - {name: VLLM_NEURON_URL, value: "https://github.com/yahavb/vllm-neuron.git"}
+            - {name: VLLM_NEURON_BRANCH, value: "muse-tkg-attn"}
+            - {name: VLLM_NEURON_REF, value: "fa94e71f6148a503d6c2774d7bff1de629a7a071"}
+            - name: GITHUB_TOKEN
+              valueFrom: {secretKeyRef: {name: vllm-neuron-git, key: GITHUB_TOKEN}}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: HF_TOKEN}}
+      volumes:
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 32Gi}
+        - name: node-cache
+          hostPath: {path: /opt/muse-glimmer-30b, type: DirectoryOrCreate}
