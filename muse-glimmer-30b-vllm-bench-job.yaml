@@ -68,9 +68,13 @@ spec:
               t_mark "clone repos + install contrib model"
               cd /tmp && git clone -q -b "$BRANCH" "$REPO_URL" repo && cd repo
               echo "PROVENANCE bench repo: $BRANCH $(git rev-parse HEAD) — $(git log -1 --pretty=%s | cut -c1-100)"
-              AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
-              git -c http.extraHeader="Authorization: Basic $AUTH" clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_URL" /tmp/vllm-neuron
-              unset AUTH GITHUB_TOKEN
+              # the fork is public; the vllm-neuron-git token (private aws-neuron repo) is only a fallback
+              if ! GIT_TERMINAL_PROMPT=0 git clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_URL" /tmp/vllm-neuron; then
+                AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+                git -c http.extraHeader="Authorization: Basic $AUTH" clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_URL" /tmp/vllm-neuron
+                unset AUTH
+              fi
+              unset GITHUB_TOKEN
               git -C /tmp/vllm-neuron checkout -q "$VLLM_NEURON_REF"
               echo "PROVENANCE vllm-neuron: $VLLM_NEURON_BRANCH $(git -C /tmp/vllm-neuron rev-parse HEAD) — $(git -C /tmp/vllm-neuron log -1 --pretty=%s)"
               python3 -m pip install -q -e /tmp/vllm-neuron/contrib/models/muse_glimmer 2>&1 | tail -2
