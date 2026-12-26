@@ -161,6 +161,13 @@ if [ "$STACK" = score ]; then
         --media "$med" --score "$g" --out "$SCORE_ROOT/$s/score_$m.json" 2>&1 | grep -vE "Warning|warn" | tail -2
     done
   done
+  # GSM8K answers that differ between 1 and 8 in flight (gsm8k_trace.py): eager log-probabilities at the first different token
+  t=${SCORE_ROOT}/sglang
+  if [ -s "$t/gsm8k_trace_p1.json" ] && [ -s "$t/gsm8k_trace_p8.json" ]; then
+    log "eager gap for GSM8K answers that differ between 1 and 8 in flight"
+    TORCH_DEVICE_BACKEND_AUTOLOAD=0 python3 "$SCRIPTS/gsm8k_eager_gap.py" --model-dir "$MODEL_DIR" \
+      "$t/gsm8k_trace_p1.json" "$t/gsm8k_trace_p8.json" --out "$t/gsm8k_eager_gap.json" 2>&1 | grep -vE "Warning|warn" | tail -12
+  fi
   ls -la "$REFS" 2>/dev/null
   exit 0
 fi
