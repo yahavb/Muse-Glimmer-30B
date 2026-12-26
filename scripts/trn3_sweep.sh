@@ -5,6 +5,7 @@
 #
 #   trn3_sweep.sh sglang|vllm      the sweep (CS="1 2 4 8 16 32"), then a one-row server without the reasoning
 #                                  parser for the eager gate (muse_gate.py)
+#   ONLY_POPE=1 trn3_sweep.sh sglang|vllm   POPE alone on a one-row server
 #   trn3_sweep.sh score            HF eager (CPU, bf16) teacher-forced over both stacks' gate replies (image, clip)
 #
 # Per C: text load (sglang.bench_serving / vllm bench serve: random tokens, 512 in, 256 out, 4C prompts, at most C in
@@ -135,8 +136,11 @@ one_row_extras() {
 }
 
 pope() {
-  [ -s /cache/pope/POPE.tsv ] || { mkdir -p /cache/pope; curl -sfL -o /cache/pope/POPE.tsv.part \
-    https://opencompass.openxlab.space/utils/VLMEval/POPE.tsv && mv /cache/pope/POPE.tsv.part /cache/pope/POPE.tsv; }
+  # VLMEvalKit's POPE TSV (its host's certificate does not verify; the md5 is checked instead)
+  [ -s /cache/pope/POPE.tsv ] || { mkdir -p /cache/pope; curl -skfL -o /cache/pope/POPE.tsv.part \
+    https://opencompass.openxlab.space/utils/VLMEval/POPE.tsv \
+    && echo "c12f5acb142f2ef1f85a26ba2fbe41d5  /cache/pope/POPE.tsv.part" | md5sum -c - \
+    && mv /cache/pope/POPE.tsv.part /cache/pope/POPE.tsv; }
   waitload "POPE subset"
   python3 "$SCRIPTS/pope_subset.py" --url $URL --model Muse-Glimmer-30B --tsv /cache/pope/POPE.tsv \
     --n-pos 100 --n-neg 100 --nproc 1 > "$RUN/pope.txt" 2>&1 || log "POPE FAILED"
@@ -158,6 +162,12 @@ if [ "$STACK" = score ]; then
     done
   done
   ls -la "$REFS" 2>/dev/null
+  exit 0
+fi
+
+if [ "${ONLY_POPE:-0}" = 1 ]; then  # POPE alone, on the one-row server with the reasoning parser
+  serve 1 1 "$RUN/server_pope.log" && { pope; stop; }
+  log "DONE $STACK POPE"
   exit 0
 fi
 
