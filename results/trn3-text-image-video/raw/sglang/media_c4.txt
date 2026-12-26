@@ -1,0 +1,4 @@
+════════ BENCH (max_tokens 256, ignore_eos, c4) ════════
+  image C=4  cold n=16/16 first-token med 0.232 s p90 0.344 s (first text 0.372 s) | decode/stream med 100.29 min 95.94 tok/s | total 368.81 tok/s | wall 11.11 s | tokens [256] | prompt tokens [437]
+  video C=4  cold n=16/16 first-token med 0.403 s p90 0.590 s (first text 0.619 s) | decode/stream med 96.09 min 89.56 tok/s | total 334.97 tok/s | wall 12.23 s | tokens [256] | prompt tokens [597]
+results: /cache/mg-blog/sglang/media_c4.json

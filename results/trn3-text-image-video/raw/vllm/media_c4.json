@@ -1,0 +1,112 @@
+{
+ "label": "c4",
+ "url": "http://127.0.0.1:8000",
+ "max_tokens": 256,
+ "check": {},
+ "bench": [
+  {
+   "mode": "image",
+   "c": 4,
+   "kind": "cold",
+   "n": 16,
+   "ok": 16,
+   "errors": [],
+   "ttft_med": 0.9472925034933724,
+   "ttft_p90": 1.4882533850031905,
+   "ttft_text_med": 1.530916140996851,
+   "decode_tps_med": 72.75894977200701,
+   "decode_tps_min": 62.55900648320573,
+   "total_tps": 229.7738307577628,
+   "wall_s": 17.826224973017816,
+   "tokens_each": [
+    256
+   ],
+   "prompt_tokens": [
+    437
+   ],
+   "server_metrics": {
+    "vllm:time_to_first_token_seconds": {
+     "mean_s": 0.9403908401727676,
+     "count": 16.0
+    },
+    "vllm:inter_token_latency_seconds": {
+     "mean_s": 0.013772116968817392,
+     "count": 4080.0
+    },
+    "vllm:request_time_per_output_token_seconds": {
+     "mean_s": 0.013772116968817404,
+     "count": 16.0
+    },
+    "vllm:e2e_request_latency_seconds": {
+     "mean_s": 4.452155113220215,
+     "count": 16.0
+    },
+    "vllm:request_queue_time_seconds": {
+     "mean_s": 0.10027542244279175,
+     "count": 16.0
+    },
+    "vllm:request_prefill_time_seconds": {
+     "mean_s": 0.553530350625806,
+     "count": 16.0
+    },
+    "vllm:request_prefill_kv_computed_tokens": {
+     "mean_s": 437.0,
+     "count": 16.0
+    }
+   }
+  },
+  {
+   "mode": "video",
+   "c": 4,
+   "kind": "cold",
+   "n": 16,
+   "ok": 16,
+   "errors": [],
+   "ttft_med": 1.321925361000467,
+   "ttft_p90": 2.0653551670257,
+   "ttft_text_med": 2.10238881551777,
+   "decode_tps_med": 69.13864780885677,
+   "decode_tps_min": 57.15860231754939,
+   "total_tps": 203.85025658885002,
+   "wall_s": 20.093180497002322,
+   "tokens_each": [
+    256
+   ],
+   "prompt_tokens": [
+    597
+   ],
+   "server_metrics": {
+    "vllm:time_to_first_token_seconds": {
+     "mean_s": 1.314632087945938,
+     "count": 16.0
+    },
+    "vllm:inter_token_latency_seconds": {
+     "mean_s": 0.014525596241426185,
+     "count": 4080.0
+    },
+    "vllm:request_time_per_output_token_seconds": {
+     "mean_s": 0.01452559624142619,
+     "count": 16.0
+    },
+    "vllm:e2e_request_latency_seconds": {
+     "mean_s": 5.018513843417168,
+     "count": 16.0
+    },
+    "vllm:request_queue_time_seconds": {
+     "mean_s": 0.13319561374737532,
+     "count": 16.0
+    },
+    "vllm:request_prefill_time_seconds": {
+     "mean_s": 0.7528655227470153,
+     "count": 16.0
+    },
+    "vllm:request_prefill_kv_computed_tokens": {
+     "mean_s": 597.0,
+     "count": 16.0
+    }
+   }
+  }
+ ],
+ "vcost": {},
+ "metrics": []
+}

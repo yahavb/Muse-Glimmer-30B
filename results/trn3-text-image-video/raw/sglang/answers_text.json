@@ -1,0 +1,56 @@
+[
+ {
+  "label": "known1",
+  "answer": "391",
+  "reasoning": "What is 17 * 23? Answer with the number only.\n\nAnswer with the number only.\n\n17*23 = 391\n\nOutput number only.",
+  "completion_tokens": 42,
+  "ttft_s": 0.06979584693908691,
+  "decode_tok_s": 173.55010874227324,
+  "e2e_s": 0.30603885650634766
+ },
+ {
+  "label": "known2",
+  "answer": "Paris",
+  "reasoning": "What is the capital of France? Answer in one word.\n\nAnswer in one word. Capital of France is Paris.\n\nShould answer in one word. Probably \"Paris\".",
+  "completion_tokens": 44,
+  "ttft_s": 0.0590815544128418,
+  "decode_tok_s": 171.95375541779725,
+  "e2e_s": 0.30914878845214844
+ },
+ {
+  "label": "free1",
+  "answer": "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantum computer uses **qubits**. A qubit is like a coin spinning in the air. While it's spinning, it's not heads or tails, it's both at once. That's called **superposition**.\n\nWhen you stop the coin and look at it, it lands on heads or tails. That's called **measurement** or **collapse**. The qubit then becomes a normal 0 or 1.\n\n**Why that matters**\n\nBecause one qubit can be 0 AND 1 at the same time, 2 qubits can be 00, 01, 10, AND ",
+  "reasoning": "Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise but thorough.\n\nNo disallowed content. Safe.\n\nUse friendly tone.\n\nProbably bullet points.\n\nLet's output.",
+  "completion_tokens": 256,
+  "ttft_s": 0.05949282646179199,
+  "decode_tok_s": 161.13117950918263,
+  "e2e_s": 1.6420543193817139
+ },
+ {
+  "label": "free2",
+  "answer": "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantum computer uses **qubits**. A qubit is like a coin spinning in the air. While it's spinning, it's not heads or tails, it's both at once. That's called **superposition**.\n\nWhen you stop the coin and look at it, it lands on heads or tails. That's called **measurement** or **collapse**. The qubit then becomes a normal 0 or 1.\n\n**Why that matters**\n\nBecause one qubit can be 0 AND 1 at the same time, 2 qubits can be 00, 01, 10, AND ",
+  "reasoning": "Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise but thorough.\n\nNo disallowed content. Safe.\n\nUse friendly tone.\n\nProbably bullet points.\n\nLet's output.",
+  "completion_tokens": 256,
+  "ttft_s": 0.057732343673706055,
+  "decode_tok_s": 161.68731470844742,
+  "e2e_s": 1.6348505020141602
+ },
+ {
+  "label": "free3",
+  "answer": "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantum computer uses **qubits**. A qubit is like a coin spinning in the air. While it's spinning, it's not heads or tails, it's both at once. That's called **superposition**.\n\nWhen you stop the coin and look at it, it lands on heads or tails. That's called **measurement** or **collapse**. The qubit then becomes a normal 0 or 1.\n\n**Why that matters**\n\nBecause one qubit can be 0 AND 1 at the same time, 2 qubits can be 00, 01, 10, AND ",
+  "reasoning": "Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise but thorough.\n\nNo disallowed content. Safe.\n\nUse friendly tone.\n\nProbably bullet points.\n\nLet's output.",
+  "completion_tokens": 256,
+  "ttft_s": 0.057624101638793945,
+  "decode_tok_s": 161.51881040452056,
+  "e2e_s": 1.636387586593628
+ },
+ {
+  "label": "free4",
+  "answer": "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantum computer uses **qubits**. A qubit is like a coin spinning in the air. While it's spinning, it's not heads or tails, it's both at once. That's called **superposition**.\n\nWhen you stop the coin and look at it, it lands on heads or tails. That's called **measurement** or **collapse**. The qubit then becomes a normal 0 or 1.\n\n**Why that matters**\n\nBecause one qubit can be 0 AND 1 at the same time, 2 qubits can be 00, 01, 10, AND ",
+  "reasoning": "Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise but thorough.\n\nNo disallowed content. Safe.\n\nUse friendly tone.\n\nProbably bullet points.\n\nLet's output.",
+  "completion_tokens": 256,
+  "ttft_s": 0.05626344680786133,
+  "decode_tok_s": 161.7450204179838,
+  "e2e_s": 1.6328189373016357
+ }
+]

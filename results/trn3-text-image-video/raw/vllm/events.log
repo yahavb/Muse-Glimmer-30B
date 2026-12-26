@@ -1,0 +1,48 @@
+[2026-12-26T22:02:46Z] START vllm on node ip-192-168-192-6.us-east-2.compute.internal; C levels: 1 2 4 8 16 32; model /cache/hf_cache/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1b461a261934254dc8f8a1cdce71687c72498b50
+[2026-12-26T22:02:46Z] vllm server C=1 parser=1 seq bucket [1] KV blocks 512 encoder cache blocks 16: pid 112
+[2026-12-26T22:04:37Z] server C=1 ready after 111 s
+[2026-12-26T22:04:37Z] node ip-192-168-192-6.us-east-2.compute.internal load 10.44 7.84 12.43 before text client
+[2026-12-26T22:04:47Z] node ip-192-168-192-6.us-east-2.compute.internal load 11.37 8.12 12.48 before media check + vision cost
+[2026-12-26T22:05:44Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.64 9.91 12.82 before text load C=1
+[2026-12-26T22:06:04Z] load after text C=1: 15.39 10.16 12.83
+[2026-12-26T22:06:04Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.39 10.16 12.83 before image + clip load C=1
+[2026-12-26T22:06:32Z] load after media C=1: 17.93 11.16 13.09
+[2026-12-26T22:06:32Z] node ip-192-168-192-6.us-east-2.compute.internal load 17.93 11.16 13.09 before GSM8K C=1
+[2026-12-26T22:07:57Z] node ip-192-168-192-6.us-east-2.compute.internal load 20.12 13.62 13.80 before POPE subset
+[2026-12-26T22:11:18Z] vllm server C=2 parser=1 seq bucket [2] KV blocks 768 encoder cache blocks 16: pid 5960
+[2026-12-26T22:13:08Z] server C=2 ready after 110 s
+[2026-12-26T22:13:08Z] node ip-192-168-192-6.us-east-2.compute.internal load 12.85 14.36 14.18 before text load C=2
+[2026-12-26T22:13:30Z] load after text C=2: 13.66 14.35 14.18
+[2026-12-26T22:13:30Z] node ip-192-168-192-6.us-east-2.compute.internal load 13.66 14.35 14.18 before image + clip load C=2
+[2026-12-26T22:14:08Z] load after media C=2: 17.06 15.13 14.45
+[2026-12-26T22:14:24Z] vllm server C=4 parser=1 seq bucket [4] KV blocks 1280 encoder cache blocks 16: pid 11485
+[2026-12-26T22:16:14Z] server C=4 ready after 110 s
+[2026-12-26T22:16:14Z] node ip-192-168-192-6.us-east-2.compute.internal load 14.34 14.30 14.18 before text load C=4
+[2026-12-26T22:16:37Z] load after text C=4: 22.78 16.35 14.87
+[2026-12-26T22:16:37Z] node ip-192-168-192-6.us-east-2.compute.internal load 22.78 16.35 14.87 before image + clip load C=4
+[2026-12-26T22:17:26Z] load after media C=4: 19.43 16.45 14.98
+[2026-12-26T22:17:42Z] vllm server C=8 parser=1 seq bucket [8] KV blocks 2304 encoder cache blocks 32: pid 18681
+[2026-12-26T22:19:22Z] server C=8 ready after 100 s
+[2026-12-26T22:19:22Z] node ip-192-168-192-6.us-east-2.compute.internal load 13.89 14.96 14.57 before text load C=8
+[2026-12-26T22:19:49Z] load after text C=8: 12.89 14.59 14.46
+[2026-12-26T22:19:49Z] node ip-192-168-192-6.us-east-2.compute.internal load 12.89 14.59 14.46 before image + clip load C=8
+[2026-12-26T22:20:58Z] load after media C=8: 16.20 15.13 14.65
+[2026-12-26T22:20:58Z] node ip-192-168-192-6.us-east-2.compute.internal load 16.20 15.13 14.65 before GSM8K C=8
+[2026-12-26T22:21:37Z] vllm server C=16 parser=1 seq bucket [16] KV blocks 4352 encoder cache blocks 64: pid 29232
+[2026-12-26T22:23:17Z] server C=16 ready after 100 s
+[2026-12-26T22:23:17Z] node ip-192-168-192-6.us-east-2.compute.internal load 16.05 14.96 14.62 before text load C=16
+[2026-12-26T22:23:50Z] load after text C=16: 17.63 15.39 14.78
+[2026-12-26T22:23:50Z] node ip-192-168-192-6.us-east-2.compute.internal load 17.63 15.39 14.78 before image + clip load C=16
+[2026-12-26T22:25:41Z] load after media C=16: 19.16 16.51 15.24
+[2026-12-26T22:25:41Z] node ip-192-168-192-6.us-east-2.compute.internal load 19.16 16.51 15.24 before GSM8K C=16
+[2026-12-26T22:26:17Z] vllm server C=32 parser=1 seq bucket [32] KV blocks 8448 encoder cache blocks 128: pid 46467
+[2026-12-26T22:28:07Z] server C=32 ready after 110 s
+[2026-12-26T22:28:07Z] node ip-192-168-192-6.us-east-2.compute.internal load 16.89 15.87 15.14 before text load C=32
+[2026-12-26T22:28:54Z] load after text C=32: 29.36 18.75 16.12
+[2026-12-26T22:28:54Z] node ip-192-168-192-6.us-east-2.compute.internal load 29.36 18.75 16.12 before image + clip load C=32
+[2026-12-26T22:32:06Z] load after media C=32: 20.00 18.49 16.47
+[2026-12-26T22:32:06Z] node ip-192-168-192-6.us-east-2.compute.internal load 20.00 18.49 16.47 before GSM8K C=32
+[2026-12-26T22:32:38Z] vllm server C=1 parser=0 seq bucket [1] KV blocks 512 encoder cache blocks 16: pid 77068
+[2026-12-26T22:34:29Z] server C=1 ready after 111 s
+[2026-12-26T22:34:29Z] node ip-192-168-192-6.us-east-2.compute.internal load 13.77 16.19 15.88 before gate
+[2026-12-26T22:34:52Z] DONE vllm

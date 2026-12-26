@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="470" viewBox="0 0 680 470" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Total output tokens per second against tokens per second per user, trn3 TP=16. SGLang image C=1: 142 total, 154 per user; SGLang image C=2: 202 total, 107 per user; SGLang image C=4: 369 total, 100 per user; SGLang image C=8: 640 total, 91 per user; SGLang image C=16: 942 total, 71 per user; SGLang image C=32: 1320 total, 54 per user; SGLang clip C=1: 133 total, 154 per user; SGLang clip C=2: 190 total, 105 per user; SGLang clip C=4: 335 total, 96 per user; SGLang clip C=8: 555 total, 85 per user; SGLang clip C=16: 773 total, 63 per user; SGLang clip C=32: 1011 total, 45 per user; vLLM image C=1: 96 total, 112 per user; vLLM image C=2: 148 total, 89 per user; vLLM image C=4: 230 total, 73 per user; vLLM image C=8: 317 total, 54 per user; vLLM image C=16: 393 total, 35 per user; vLLM image C=32: 448 total, 21 per user; vLLM clip C=1: 90 total, 112 per user; vLLM clip C=2: 136 total, 87 per user; vLLM clip C=4: 204 total, 69 per user; vLLM clip C=8: 271 total, 49 per user; vLLM clip C=16: 325 total, 31 per user; vLLM clip C=32: 364 total, 18 per user">
+<rect width="680" height="470" fill="#fcfcfb"/>
+<text x="72.0" y="24.0" font-size="15" font-weight="600" fill="#0b0b0b">Image and video under load: SGLang ahead at every load</text>
+<text x="72.0" y="42.0" font-size="12" fill="#52514e">Muse-Glimmer-30B on trn3, TP=16; one 352x208 JPEG or a 12-frame clip per request, 256-token answer</text>
+<line x1="72" x2="650" y1="380.0" y2="380.0" stroke="#e1e0d9"/><text x="64.0" y="384.0" font-size="11" fill="#898781" text-anchor="end">0</text>
+<line x1="72" x2="650" y1="336.9" y2="336.9" stroke="#e1e0d9"/><text x="64.0" y="340.9" font-size="11" fill="#898781" text-anchor="end">200</text>
+<line x1="72" x2="650" y1="293.7" y2="293.7" stroke="#e1e0d9"/><text x="64.0" y="297.7" font-size="11" fill="#898781" text-anchor="end">400</text>
+<line x1="72" x2="650" y1="250.6" y2="250.6" stroke="#e1e0d9"/><text x="64.0" y="254.6" font-size="11" fill="#898781" text-anchor="end">600</text>
+<line x1="72" x2="650" y1="207.4" y2="207.4" stroke="#e1e0d9"/><text x="64.0" y="211.4" font-size="11" fill="#898781" text-anchor="end">800</text>
+<line x1="72" x2="650" y1="164.3" y2="164.3" stroke="#e1e0d9"/><text x="64.0" y="168.3" font-size="11" fill="#898781" text-anchor="end">1000</text>
+<line x1="72" x2="650" y1="121.1" y2="121.1" stroke="#e1e0d9"/><text x="64.0" y="125.1" font-size="11" fill="#898781" text-anchor="end">1200</text>
+<line x1="72" x2="650" y1="78.0" y2="78.0" stroke="#e1e0d9"/><text x="64.0" y="82.0" font-size="11" fill="#898781" text-anchor="end">1400</text>
+<text x="72.0" y="398.0" font-size="11" fill="#898781" text-anchor="middle">0</text>
+<text x="144.2" y="398.0" font-size="11" fill="#898781" text-anchor="middle">20</text>
+<text x="216.5" y="398.0" font-size="11" fill="#898781" text-anchor="middle">40</text>
+<text x="288.8" y="398.0" font-size="11" fill="#898781" text-anchor="middle">60</text>
+<text x="361.0" y="398.0" font-size="11" fill="#898781" text-anchor="middle">80</text>
+<text x="433.2" y="398.0" font-size="11" fill="#898781" text-anchor="middle">100</text>
+<text x="505.5" y="398.0" font-size="11" fill="#898781" text-anchor="middle">120</text>
+<text x="577.8" y="398.0" font-size="11" fill="#898781" text-anchor="middle">140</text>
+<text x="650.0" y="398.0" font-size="11" fill="#898781" text-anchor="middle">160</text>
+<line x1="72" x2="650" y1="380" y2="380" stroke="#898781"/>
+<text x="361.0" y="418.0" font-size="12" fill="#52514e" text-anchor="middle">tokens per second per user (median decode speed of a request)</text>
+<text x="18.0" y="229.0" font-size="12" fill="#52514e" text-anchor="middle" transform="rotate(-90 18 229.0)">total output tokens per second</text>
+<polyline points="629.6,349.3 458.6,336.4 434.3,300.4 400.8,242.0 329.5,176.7 267.9,95.3" fill="none" stroke="#eb6834" stroke-width="2"/>
+<circle cx="629.6" cy="349.3" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang image, C=1: 142.45 tok/s total, 154.4 tok/s per user</title></circle>
+<text x="637.6" y="341.3" font-size="11" fill="#52514e">C=1</text>
+<circle cx="458.6" cy="336.4" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang image, C=2: 201.96 tok/s total, 107.0 tok/s per user</title></circle>
+<text x="466.6" y="328.4" font-size="11" fill="#52514e">C=2</text>
+<circle cx="434.3" cy="300.4" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang image, C=4: 368.81 tok/s total, 100.3 tok/s per user</title></circle>
+<text x="442.3" y="292.4" font-size="11" fill="#52514e">C=4</text>
+<circle cx="400.8" cy="242.0" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang image, C=8: 639.88 tok/s total, 91.0 tok/s per user</title></circle>
+<text x="408.8" y="234.0" font-size="11" fill="#52514e">C=8</text>
+<circle cx="329.5" cy="176.7" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang image, C=16: 942.32 tok/s total, 71.3 tok/s per user</title></circle>
+<text x="337.5" y="168.7" font-size="11" fill="#52514e">C=16</text>
+<circle cx="267.9" cy="95.3" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang image, C=32: 1319.90 tok/s total, 54.2 tok/s per user</title></circle>
+<text x="275.9" y="87.3" font-size="11" fill="#52514e">C=32</text>
+<rect x="200" y="54" width="10" height="10" rx="2" fill="#eb6834"/><text x="215.0" y="63.0" font-size="12" fill="#0b0b0b">SGLang image</text>
+<polyline points="627.1,351.3 451.5,339.0 419.1,307.7 377.5,260.3 299.6,213.2 235.8,162.0" fill="none" stroke="#eb6834" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="627.1" cy="351.3" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang clip, C=1: 133.00 tok/s total, 153.6 tok/s per user</title></circle>
+<circle cx="451.5" cy="339.0" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang clip, C=2: 189.86 tok/s total, 105.1 tok/s per user</title></circle>
+<circle cx="419.1" cy="307.7" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang clip, C=4: 334.97 tok/s total, 96.1 tok/s per user</title></circle>
+<circle cx="377.5" cy="260.3" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang clip, C=8: 554.77 tok/s total, 84.6 tok/s per user</title></circle>
+<circle cx="299.6" cy="213.2" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang clip, C=16: 773.37 tok/s total, 63.0 tok/s per user</title></circle>
+<circle cx="235.8" cy="162.0" r="5" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"><title>SGLang clip, C=32: 1010.51 tok/s total, 45.4 tok/s per user</title></circle>
+<rect x="312" y="54" width="10" height="10" rx="2" fill="#eb6834"/><text x="327.0" y="63.0" font-size="12" fill="#0b0b0b">SGLang clip</text>
+<polyline points="475.8,359.3 393.7,348.0 334.8,330.4 265.4,311.5 199.7,295.2 149.2,283.4" fill="none" stroke="#2a78d6" stroke-width="2"/>
+<circle cx="475.8" cy="359.3" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM image, C=1: 96.04 tok/s total, 111.8 tok/s per user</title></circle>
+<text x="467.8" y="351.3" font-size="11" fill="#52514e" text-anchor="end">C=1</text>
+<circle cx="393.7" cy="348.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM image, C=2: 148.37 tok/s total, 89.0 tok/s per user</title></circle>
+<text x="385.7" y="340.0" font-size="11" fill="#52514e" text-anchor="end">C=2</text>
+<circle cx="334.8" cy="330.4" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM image, C=4: 229.77 tok/s total, 72.8 tok/s per user</title></circle>
+<text x="326.8" y="322.4" font-size="11" fill="#52514e" text-anchor="end">C=4</text>
+<circle cx="265.4" cy="311.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM image, C=8: 317.39 tok/s total, 53.5 tok/s per user</title></circle>
+<text x="257.4" y="303.5" font-size="11" fill="#52514e" text-anchor="end">C=8</text>
+<circle cx="199.7" cy="295.2" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM image, C=16: 392.91 tok/s total, 35.3 tok/s per user</title></circle>
+<text x="191.7" y="287.2" font-size="11" fill="#52514e" text-anchor="end">C=16</text>
+<circle cx="149.2" cy="283.4" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM image, C=32: 447.65 tok/s total, 21.4 tok/s per user</title></circle>
+<text x="141.2" y="275.4" font-size="11" fill="#52514e" text-anchor="end">C=32</text>
+<rect x="424" y="54" width="10" height="10" rx="2" fill="#2a78d6"/><text x="439.0" y="63.0" font-size="12" fill="#0b0b0b">vLLM image</text>
+<polyline points="475.6,360.5 387.4,350.6 321.8,336.0 248.7,321.6 184.6,309.8 138.1,301.5" fill="none" stroke="#2a78d6" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="475.6" cy="360.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM clip, C=1: 90.30 tok/s total, 111.7 tok/s per user</title></circle>
+<circle cx="387.4" cy="350.6" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM clip, C=2: 136.38 tok/s total, 87.3 tok/s per user</title></circle>
+<circle cx="321.8" cy="336.0" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM clip, C=4: 203.85 tok/s total, 69.1 tok/s per user</title></circle>
+<circle cx="248.7" cy="321.6" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM clip, C=8: 270.63 tok/s total, 48.9 tok/s per user</title></circle>
+<circle cx="184.6" cy="309.8" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM clip, C=16: 325.32 tok/s total, 31.2 tok/s per user</title></circle>
+<circle cx="138.1" cy="301.5" r="5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"><title>vLLM clip, C=32: 363.70 tok/s total, 18.3 tok/s per user</title></circle>
+<rect x="536" y="54" width="10" height="10" rx="2" fill="#2a78d6"/><text x="551.0" y="63.0" font-size="12" fill="#0b0b0b">vLLM clip</text>
+<text x="72.0" y="440.0" font-size="11" fill="#898781">Every request unique (no prefix or encoder cache hit); 4C requests, C at once. SGLang: sglang-neuron fb5c50b.</text>
+<text x="72.0" y="456.0" font-size="11" fill="#898781">Solid: image (437 prompt tokens), dashed: clip (597 prompt tokens). One server per C, as for text.</text>
+</svg>

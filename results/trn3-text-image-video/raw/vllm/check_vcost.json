@@ -1,0 +1,98 @@
+{
+ "label": "c1",
+ "url": "http://127.0.0.1:8000",
+ "max_tokens": 256,
+ "check": {
+  "text": {
+   "verdict": "PASS",
+   "answer": "Still water mirrors snow-capped peaks under silent blue sky.",
+   "reasoning": "In at most 12 words, describe a calm mountain lake.\n\nNeed <=12 words. Provide description.\n\nMaybe \"Still water mirrors snow-capped peaks under silent blue sky.\" Count words: Still(1) water2 mirrors3 snow-capped4 peaks5 under6 silent7 blue8 sky9. Good.\n\nReturn.",
+   "usage": {
+    "prompt_tokens": 40,
+    "total_tokens": 127,
+    "completion_tokens": 87,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "seconds": 0.8466376399737783
+  },
+  "image": {
+   "verdict": "PASS",
+   "answer": "A solitary tree stands in a lake before mountains under blue sky.",
+   "reasoning": "In at most 12 words, what do you see?\n\nDescribe image: lone tree in lake with mountains sky clouds.\n\nAt most 12 words. Probably: \"A solitary tree stands in a lake before mountains under blue sky.\" That's 13? Count. A(1) solitary2 tree3 stands4 in5 a6 lake7 before8 mountains9 under10 blue11 sky12. That's 12. Good.\n\nReturn.",
+   "usage": {
+    "prompt_tokens": 432,
+    "total_tokens": 542,
+    "completion_tokens": 110,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "seconds": 3.162434148020111
+  },
+  "video": {
+   "verdict": "PASS",
+   "answer": "White cat wearing tortoise sunglasses by the ocean.",
+   "reasoning": "In at most 12 words, what do you see?\n\nDescribe image: white cat with sunglasses at beach water.\n\nMaybe: White cat wearing tortoise sunglasses by ocean.\n\nCount words. \"White cat wearing tortoise sunglasses by ocean\" = 7 words.\n\nReturn.",
+   "usage": {
+    "prompt_tokens": 592,
+    "total_tokens": 666,
+    "completion_tokens": 74,
+    "prompt_tokens_details": null,
+    "completion_tokens_details": {
+     "reasoning_tokens": 0
+    }
+   },
+   "seconds": 1.2198504969710484
+  }
+ },
+ "bench": [],
+ "vcost": {
+  "image": {
+   "media_prompt_tokens": 438,
+   "text_prompt_tokens": 442,
+   "media_ttft_med": 0.3867051710258238,
+   "text_ttft_med": 0.07617833302356303,
+   "vision_cost": 0.3105268380022608,
+   "media_ttft_all": [
+    0.38381282199406996,
+    0.3867051710258238,
+    0.38745403103530407,
+    0.3822000109939836,
+    0.3872911080252379
+   ],
+   "text_ttft_all": [
+    0.07495115202618763,
+    0.07654568797443062,
+    0.07617119199130684,
+    0.07640368799911812,
+    0.07617833302356303
+   ]
+  },
+  "video": {
+   "media_prompt_tokens": 598,
+   "text_prompt_tokens": 602,
+   "media_ttft_med": 0.5538318059989251,
+   "text_ttft_med": 0.07496616098796949,
+   "vision_cost": 0.47886564501095563,
+   "media_ttft_all": [
+    0.5580024489900097,
+    0.5533044909825549,
+    0.5538318059989251,
+    0.552851810993161,
+    0.553869694005698
+   ],
+   "text_ttft_all": [
+    0.07496616098796949,
+    0.0752279509906657,
+    0.07479191099992022,
+    0.07531122397631407,
+    0.07477057504002005
+   ]
+  }
+ },
+ "metrics": []
+}

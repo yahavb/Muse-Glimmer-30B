@@ -1,0 +1,135 @@
+PROVENANCE repo: blog-image-video d0055ab588b9f3097686641ba0d2a32745722979 — GSM8K trace without logprobs (sglang-neuron refuses them): serial then parallel on one server; eager
+PROVENANCE sglang-neuron: muse-glimmer-vision fb5c50b18a9de65f4d8f36da40c93df10ef3113c — Merge remote-tracking branch 'fork/vision' into muse-merge-vision
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[notice] To update, run: pip install --upgrade pip
+PROVENANCE pip: {'sglang': '0.5.24.dev413+g43881a7', 'sglang-neuron': '0.1.0', 'torch': '2.14.0', 'torch-neuronx': '2.14.3.0.1+b1b6c66', 'neuronx-cc': '2.28.7631.0+8f7b0cf5', 'transformers': '5.19.0'} plugin at /tmp/sglang-neuron/sglang_neuron
+PROVENANCE env: MUSE_GLIMMER_HS_OPROJ=1
+PROVENANCE env: MUSE_GLIMMER_IMAGE_SHAPES=644x476
+PROVENANCE env: MUSE_GLIMMER_LM_HEAD_IN_OUT=1
+PROVENANCE env: MUSE_GLIMMER_MLP_KERN=1
+PROVENANCE env: MUSE_GLIMMER_MLP_SPLIT=1
+PROVENANCE env: MUSE_GLIMMER_NEURON_MODEL_TYPE=transformer
+PROVENANCE env: MUSE_GLIMMER_NORM_ADD=1
+PROVENANCE env: MUSE_GLIMMER_NORM_ATTN=1
+PROVENANCE env: MUSE_GLIMMER_PREFILL_BUCKETS=128,512
+PROVENANCE env: MUSE_GLIMMER_TKG_ATTN=1
+PROVENANCE env: MUSE_GLIMMER_TKG_FUSED_NORM=1
+PROVENANCE env: MUSE_GLIMMER_TKG_HEADSPLIT=1
+PROVENANCE env: MUSE_GLIMMER_TKG_SB_OUT=1
+PROVENANCE env: MUSE_GLIMMER_VISION_TP=1
+PROVENANCE env: SGLANG_NEURON_DECODE_CONTEXTS=256,512
+compile cache /cache/mg-muse/cc/3b1cbe5687df: 57 NEFFs
+[2026-12-26T05:41:04Z] eager score sglang image
+loaded in 1s
+{"mode": "image", "served_tokens": 109, "top1_agree": 108, "disagree": [{"pos": 36, "served": "A", "ref_top1": "Single", "logprob_gap": 0.25}]}
+[2026-12-26T05:49:47Z] eager score sglang video
+loaded in 1s
+{"mode": "video", "served_tokens": 72, "top1_agree": 72, "disagree": []}
+[2026-12-26T05:54:25Z] eager score vllm image
+loaded in 1s
+{"mode": "image", "served_tokens": 109, "top1_agree": 108, "disagree": [{"pos": 36, "served": "A", "ref_top1": "Single", "logprob_gap": 0.25}]}
+[2026-12-26T06:00:54Z] eager score vllm video
+loaded in 0s
+{"mode": "video", "served_tokens": 73, "top1_agree": 72, "disagree": [{"pos": 22, "served": " at", "ref_top1": " by", "logprob_gap": 0.062}]}
+[2026-12-26T06:07:57Z] eager gap for GSM8K answers that differ between 1 and 8 in flight
+Loading weights:   0%|          | 0/1436 [00:00<?, ?it/s]Loading weights:  80%|███████▉  | 1145/1436 [00:00<00:00, 11441.47it/s]Loading weights: 100%|██████████| 1436/1436 [00:00<00:00, 11649.02it/s]
+{"q": 5, "gold": 64, "pred_a": 64, "pred_b": 64, "answer_token": 40, "context": " price for the other 8 glasses.\nThe 8 glasses at full price", "token_a": " cost", "token_b": " will", "logprob_a": -0.791, "logprob_b": -0.791, "eager_top1": " will", "gap_a_minus_b": 0.0}
+{"q": 7, "gold": 160, "pred_a": 160, "pred_b": 160, "answer_token": 112, "context": "+20=<<40+20=60>>60 minutes.\nThe download", "token_a": " has", "token_b": " is", "logprob_a": -1.049, "logprob_b": -1.049, "eager_top1": " is", "gap_a_minus_b": 0.0}
+{"q": 13, "gold": 18, "pred_a": 18, "pred_b": 18, "answer_token": 132, "context": ".\nWe know that the number of vacuum cleaners left is 5.\nSo", "token_a": " x", "token_b": ",", "logprob_a": -0.721, "logprob_b": -0.721, "eager_top1": ",", "gap_a_minus_b": 0.0}
+{"q": 41, "gold": 200, "pred_a": 200, "pred_b": 200, "answer_token": 3, "context": " If Polly", "token_a": " is", "token_b": " holds", "logprob_a": -1.315, "logprob_b": -1.315, "eager_top1": " is", "gap_a_minus_b": 0.0}
+{"q": 44, "gold": 20, "pred_a": 20, "pred_b": 20, "answer_token": 72, "context": "2*10=20>>20.\nHe sells each candle for $2", "token_a": ".", "token_b": ",", "logprob_a": -0.756, "logprob_b": -0.756, "eager_top1": ",", "gap_a_minus_b": 0.0}
+{"q": 68, "gold": 36, "pred_a": 36, "pred_b": 36, "answer_token": 16, "context": " are 60*2=<<60*2=120>>120 boys", "token_a": ".\n", "token_b": "\n", "logprob_a": -1.002, "logprob_b": -1.002, "eager_top1": "\n", "gap_a_minus_b": 0.0}
+{"q": 78, "gold": 6, "pred_a": 6, "pred_b": 0, "answer_token": 13, "context": " If he buys 18 flowers in packages of 3, he", "token_a": " needs", "token_b": " will", "logprob_a": -1.239, "logprob_b": -1.239, "eager_top1": " will", "gap_a_minus_b": 0.0}
+total 384
+drwxr-xr-x+  2 root root 16384 Dec 26 00:01 .
+drwxr-xr-x+ 33 root root 16384 Dec 26 00:20 ..
+-rw-r--r--+  1 root root  5000 Dec 25 00:55 image_bf16_128.json
+-rw-r--r--+  1 root root  7300 Dec 25 01:05 run_refs.log
+-rw-r--r--+  1 root root  3501 Dec 25 10:32 run_score_eg.log
+-rw-r--r--+  1 root root  3423 Dec 25 10:09 run_score_g1.log
+-rw-r--r--+  1 root root  3572 Dec 25 14:23 run_score_giota.log
+-rw-r--r--+  1 root root  3566 Dec 25 12:05 run_score_hs1.log
+-rw-r--r--+  1 root root  3496 Dec 25 12:29 run_score_hs2.log
+-rw-r--r--+  1 root root  2233 Dec 25 04:33 run_score_lmhead.log
+-rw-r--r--+  1 root root  3544 Dec 25 21:35 run_score_mkf.log
+-rw-r--r--+  1 root root  3574 Dec 25 19:45 run_score_mks.log
+-rw-r--r--+  1 root root  3470 Dec 26 00:03 run_score_mrg.log
+-rw-r--r--+  1 root root  3423 Dec 25 08:59 run_score_na.log
+-rw-r--r--+  1 root root  3424 Dec 25 10:47 run_score_nat.log
+-rw-r--r--+  1 root root  3505 Dec 25 15:55 run_score_op.log
+-rw-r--r--+  1 root root  3496 Dec 25 16:21 run_score_op2.log
+-rw-r--r--+  1 root root  5162 Dec 25 09:57 run_score_rec.log
+-rw-r--r--+  1 root root  3348 Dec 25 06:02 run_score_sbout.log
+-rw-r--r--+  1 root root  3424 Dec 25 08:01 run_score_split.log
+-rw-r--r--+  1 root root  3321 Dec 25 01:29 run_score_v2.log
+-rw-r--r--+  1 root root  3562 Dec 25 18:55 run_score_xf.log
+-rw-r--r--+  1 root root  3585 Dec 25 17:17 run_score_xs.log
+-rw-r--r--+  1 root root   143 Dec 25 10:31 score_image_eg.json
+-rw-r--r--+  1 root root   223 Dec 25 04:48 score_image_fusednorm.json
+-rw-r--r--+  1 root root   146 Dec 25 10:07 score_image_g1.json
+-rw-r--r--+  1 root root   143 Dec 25 14:21 score_image_giota.json
+-rw-r--r--+  1 root root   143 Dec 25 12:04 score_image_hs1.json
+-rw-r--r--+  1 root root   221 Dec 25 12:27 score_image_hs2.json
+-rw-r--r--+  1 root root   143 Dec 25 04:32 score_image_lmhead.json
+-rw-r--r--+  1 root root   221 Dec 25 21:34 score_image_mkf.json
+-rw-r--r--+  1 root root   221 Dec 25 19:42 score_image_mks.json
+-rw-r--r--+  1 root root   221 Dec 26 00:01 score_image_mrg.json
+-rw-r--r--+  1 root root   146 Dec 25 08:57 score_image_na.json
+-rw-r--r--+  1 root root   143 Dec 25 10:44 score_image_nat.json
+-rw-r--r--+  1 root root   221 Dec 25 15:53 score_image_op.json
+-rw-r--r--+  1 root root   143 Dec 25 16:18 score_image_op2.json
+-rw-r--r--+  1 root root   672 Dec 25 09:55 score_image_rec.json
+-rw-r--r--+  1 root root    72 Dec 25 06:00 score_image_sbout.json
+-rw-r--r--+  1 root root   146 Dec 25 07:59 score_image_split.json
+-rw-r--r--+  1 root root    72 Dec 25 01:22 score_image_v2.json
+-rw-r--r--+  1 root root   221 Dec 25 18:52 score_image_xf.json
+-rw-r--r--+  1 root root   221 Dec 25 17:13 score_image_xs.json
+-rw-r--r--+  1 root root   222 Dec 25 10:31 score_text_eg.json
+-rw-r--r--+  1 root root   140 Dec 25 04:49 score_text_fusednorm.json
+-rw-r--r--+  1 root root   142 Dec 25 10:07 score_text_g1.json
+-rw-r--r--+  1 root root   289 Dec 25 14:22 score_text_giota.json
+-rw-r--r--+  1 root root   289 Dec 25 12:04 score_text_hs1.json
+-rw-r--r--+  1 root root   227 Dec 25 12:27 score_text_hs2.json
+-rw-r--r--+  1 root root   227 Dec 25 04:32 score_text_lmhead.json
+-rw-r--r--+  1 root root   218 Dec 25 21:34 score_text_mkf.json
+-rw-r--r--+  1 root root   218 Dec 25 19:43 score_text_mks.json
+-rw-r--r--+  1 root root   218 Dec 26 00:01 score_text_mrg.json
+-rw-r--r--+  1 root root   142 Dec 25 08:57 score_text_na.json
+-rw-r--r--+  1 root root   142 Dec 25 10:45 score_text_nat.json
+-rw-r--r--+  1 root root   144 Dec 25 15:53 score_text_op.json
+-rw-r--r--+  1 root root   218 Dec 25 16:18 score_text_op2.json
+-rw-r--r--+  1 root root   715 Dec 25 09:55 score_text_rec.json
+-rw-r--r--+  1 root root   142 Dec 25 06:00 score_text_sbout.json
+-rw-r--r--+  1 root root   142 Dec 25 07:59 score_text_split.json
+-rw-r--r--+  1 root root   227 Dec 25 01:22 score_text_v2.json
+-rw-r--r--+  1 root root   229 Dec 25 18:52 score_text_xf.json
+-rw-r--r--+  1 root root   229 Dec 25 17:13 score_text_xs.json
+-rw-r--r--+  1 root root   147 Dec 25 10:30 score_video_eg.json
+-rw-r--r--+  1 root root    72 Dec 25 04:48 score_video_fusednorm.json
+-rw-r--r--+  1 root root   147 Dec 25 10:06 score_video_g1.json
+-rw-r--r--+  1 root root   147 Dec 25 14:21 score_video_giota.json
+-rw-r--r--+  1 root root   147 Dec 25 12:03 score_video_hs1.json
+-rw-r--r--+  1 root root   147 Dec 25 12:27 score_video_hs2.json
+-rw-r--r--+  1 root root   147 Dec 25 04:31 score_video_lmhead.json
+-rw-r--r--+  1 root root   147 Dec 25 21:33 score_video_mkf.json
+-rw-r--r--+  1 root root   147 Dec 25 19:42 score_video_mks.json
+-rw-r--r--+  1 root root   147 Dec 26 00:01 score_video_mrg.json
+-rw-r--r--+  1 root root   147 Dec 25 08:56 score_video_na.json
+-rw-r--r--+  1 root root   147 Dec 25 10:44 score_video_nat.json
+-rw-r--r--+  1 root root   147 Dec 25 15:52 score_video_op.json
+-rw-r--r--+  1 root root   147 Dec 25 16:18 score_video_op2.json
+-rw-r--r--+  1 root root   788 Dec 25 09:55 score_video_rec.json
+-rw-r--r--+  1 root root   147 Dec 25 06:00 score_video_sbout.json
+-rw-r--r--+  1 root root   147 Dec 25 07:58 score_video_split.json
+-rw-r--r--+  1 root root   141 Dec 25 01:21 score_video_v2.json
+-rw-r--r--+  1 root root   147 Dec 25 18:51 score_video_xf.json
+-rw-r--r--+  1 root root   147 Dec 25 17:13 score_video_xs.json
+-rw-r--r--+  1 root root  1969 Dec 26 00:03 text2bos_bf16_128.json
+-rw-r--r--+  1 root root  1685 Dec 25 01:05 text_bf16_128.json
+-rw-r--r--+  1 root root  5898 Dec 25 00:59 video_bf16_128.json
+SCORE /cache/mg-blog/sglang/score_image.json {"mode": "image", "served_tokens": 109, "top1_agree": 108, "disagree": [{"pos": 36, "served": "A", "ref_top1": "Single", "logprob_gap": 0.25}]}
+SCORE /cache/mg-blog/sglang/score_video.json {"mode": "video", "served_tokens": 72, "top1_agree": 72, "disagree": []}
+SCORE /cache/mg-blog/vllm/score_image.json {"mode": "image", "served_tokens": 109, "top1_agree": 108, "disagree": [{"pos": 36, "served": "A", "ref_top1": "Single", "logprob_gap": 0.25}]}
+SCORE /cache/mg-blog/vllm/score_video.json {"mode": "video", "served_tokens": 73, "top1_agree": 72, "disagree": [{"pos": 22, "served": " at", "ref_top1": " by", "logprob_gap": 0.062}]}

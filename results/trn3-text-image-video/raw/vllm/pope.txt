@@ -1,0 +1,13 @@
+POPE subset: 200 questions (100 yes, 100 adversarial no) from 5127 rows, seed 0
+image sizes (w x h): 640x480:44, 640x427:34, 640x426:16, 480x640:14, 500x375:13, 640x640:6
+  100/200 done, 65.3 q/min
+  200/200 done, 67.9 q/min
+POPE-SUBSET RESULT: F1=85.87 precision=94.05 recall=79.00 acc=87.00 | tp=79 fp=5 fn=21 tn=95 | unknown=0 empty=0 errors=0 | completion tokens mean=58.2 max=142 | 177 s
+  [Yes] 'Is there a dining table in the image? Please answer yes or no.' -> 'No.'
+  [Yes] 'Is there a couch in the image? Please answer yes or no.' -> 'Yes.'
+  [Yes] 'Is there a bottle in the image? Please answer yes or no.' -> 'Yes'
+  [Yes] 'Is there a dining table in the image? Please answer yes or no.' -> 'No.'
+  [Yes] 'Is there a motorcycle in the image? Please answer yes or no.' -> 'No'
+  [Yes] 'Is there a car in the image? Please answer yes or no.' -> 'No.'
+  [Yes] 'Is there a toothbrush in the image? Please answer yes or no.' -> 'No'
+  [Yes] 'Is there a bed in the image? Please answer yes or no.' -> 'No'

@@ -1,0 +1,62 @@
+{
+ "image": {
+  "text": " to=self<|message|>In at most 12 words, what do you see?\n\nDescribe image: lone tree in lake with mountains sky clouds.\n\nAt most 12 words. Probably: \"A solitary tree stands in a lake before mountains under blue sky.\" That's 13? Count. A(1) solitary2 tree3 stands4 in5 a6 lake7 before8 mountains9 under10 blue11 sky12. That's 12. Good.\n\nReturn.<|eom|><|start|>assistant to=user<|message|>A solitary tree stands in a lake before mountains under blue sky.",
+  "usage": {
+   "prompt_tokens": 432,
+   "total_tokens": 542,
+   "completion_tokens": 110,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "image_tokens": 391
+   },
+   "reasoning_tokens": 0,
+   "completion_tokens_details": null
+  },
+  "seconds": 0.84,
+  "repeat_identical": true,
+  "ref_text": " to=self<|message|>In at most 12 words, what do you see?\n\nDescribe image: lone tree in lake with mountains sky clouds.\n\nAt most 12 words. Probably: \"Single tree in lake with mountains under blue cloudy sky.\" That's 11 words? Count: Single(1) tree2 in3 lake4 with5 mountains6 under7 blue8 cloudy9 sky10. Good.\n\nReturn concise.<|eom|><|start|>assistant to=user<|message|>Single tree in lake with mountains under blue cloudy sky.<|eot|>",
+  "ref_prompt_tokens": 432,
+  "match": false,
+  "common_prefix_chars": 149,
+  "prompt_tokens_match": true
+ },
+ "video": {
+  "text": " to=self<|message|>In at most 12 words, what do you see?\n\nDescribe image: white cat with sunglasses by water.\n\nMaybe: White cat wearing tortoise sunglasses by ocean.\n\nCount words. \"White cat wearing tortoise sunglasses by ocean\" = 7 words.\n\nReturn.<|eom|><|start|>assistant to=user<|message|>White cat wearing tortoise sunglasses by the ocean.",
+  "usage": {
+   "prompt_tokens": 592,
+   "total_tokens": 665,
+   "completion_tokens": 73,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "video_tokens": 520
+   },
+   "reasoning_tokens": 0,
+   "completion_tokens_details": null
+  },
+  "seconds": 0.73,
+  "repeat_identical": true,
+  "ref_text": " to=self<|message|>In at most 12 words, what do you see?\n\nDescribe image: white cat with sunglasses by water.\n\nMaybe: White cat wearing tortoise sunglasses by ocean.\n\nCount words. \"White cat wearing tortoise sunglasses by ocean\" = 7 words.\n\nReturn.<|eom|><|start|>assistant to=user<|message|>White cat wearing tortoise sunglasses by the ocean.<|eot|>",
+  "ref_prompt_tokens": 592,
+  "match": false,
+  "common_prefix_chars": 343,
+  "prompt_tokens_match": true
+ },
+ "text": {
+  "text": " to=self<|message|>In at most 12 words, describe a calm mountain lake.\n\nNeed at most 12 words. Provide description. Probably <=12 words.\n\nLet's produce maybe 10 words.\n\n\"Still water mirrors snow-capped peaks under silent, pale morning light.\"\n\nCount words: Still(1) water2 mirrors3 snow-capped4 peaks5 under6 silent,7 pale8 morning9 light10. Good.\n\nReturn.<|eom|><|start|>assistant to=user<|message|>Still water mirrors snow-capped peaks under silent, pale morning light.",
+  "usage": {
+   "prompt_tokens": 41,
+   "total_tokens": 148,
+   "completion_tokens": 107,
+   "prompt_tokens_details": null,
+   "reasoning_tokens": 0,
+   "completion_tokens_details": null
+  },
+  "seconds": 0.7,
+  "repeat_identical": true,
+  "ref_text": " to=self<|message|>In at most 12 words, describe a calm mountain lake.\n\nNeed <=12 words. Provide description.\n\nMaybe \"Still water mirrors snow-capped peaks under silent blue sky.\" Count words: Still(1) water2 mirrors3 snow-capped4 peaks5 under6 silent7 blue8 sky9. Good.\n\nReturn.<|eom|><|start|>assistant to=user<|message|>Still water mirrors snow-capped peaks under silent blue sky.<|eot|>",
+  "ref_prompt_tokens": 40,
+  "match": false,
+  "common_prefix_chars": 77,
+  "prompt_tokens_match": false
+ }
+}

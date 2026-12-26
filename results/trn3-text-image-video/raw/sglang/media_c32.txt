@@ -1,0 +1,4 @@
+════════ BENCH (max_tokens 256, ignore_eos, c32) ════════
+  image C=32 cold n=128/128 first-token med 1.499 s p90 2.454 s (first text 2.667 s) | decode/stream med 54.22 min 41.15 tok/s | total 1319.90 tok/s | wall 24.83 s | tokens [256] | prompt tokens [438]
+  video C=32 cold n=128/128 first-token med 2.510 s p90 4.102 s (first text 4.448 s) | decode/stream med 45.36 min 32.67 tok/s | total 1010.51 tok/s | wall 32.43 s | tokens [256] | prompt tokens [598]
+results: /cache/mg-blog/sglang/media_c32.json

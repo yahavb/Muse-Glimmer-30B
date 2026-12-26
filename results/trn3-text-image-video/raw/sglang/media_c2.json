@@ -1,0 +1,54 @@
+{
+ "label": "c2",
+ "url": "http://127.0.0.1:30000",
+ "max_tokens": 256,
+ "check": {},
+ "bench": [
+  {
+   "mode": "image",
+   "c": 2,
+   "kind": "cold",
+   "n": 8,
+   "ok": 8,
+   "errors": [],
+   "ttft_med": 0.1515247709758114,
+   "ttft_p90": 0.1871747049735859,
+   "ttft_text_med": 0.21504472897504456,
+   "decode_tps_med": 107.02214595728016,
+   "decode_tps_min": 105.34879130641501,
+   "total_tps": 201.95573252993634,
+   "wall_s": 10.14083618397126,
+   "tokens_each": [
+    256
+   ],
+   "prompt_tokens": [
+    437
+   ],
+   "server_metrics": {}
+  },
+  {
+   "mode": "video",
+   "c": 2,
+   "kind": "cold",
+   "n": 8,
+   "ok": 8,
+   "errors": [],
+   "ttft_med": 0.26863241801038384,
+   "ttft_p90": 0.33482877200003713,
+   "ttft_text_med": 0.3576199325034395,
+   "decode_tps_med": 105.0595514513108,
+   "decode_tps_min": 102.30710120139965,
+   "total_tps": 189.86349490371566,
+   "wall_s": 10.786697047995403,
+   "tokens_each": [
+    256
+   ],
+   "prompt_tokens": [
+    597
+   ],
+   "server_metrics": {}
+  }
+ ],
+ "vcost": {},
+ "metrics": []
+}

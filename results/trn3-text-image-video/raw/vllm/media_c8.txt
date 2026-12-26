@@ -1,0 +1,18 @@
+════════ BENCH (max_tokens 256, ignore_eos, c8) ════════
+  image C=8  cold n=32/32 first-token med 1.687 s p90 2.956 s (first text 3.013 s) | decode/stream med 53.54 min 42.09 tok/s | total 317.39 tok/s | wall 25.81 s | tokens [256] | prompt tokens [437]
+  video C=8  cold n=32/32 first-token med 2.343 s p90 4.084 s (first text 4.138 s) | decode/stream med 48.90 min 36.52 tok/s | total 270.63 tok/s | wall 30.27 s | tokens [256] | prompt tokens [597]
+  server image C=8 cold: vllm:e2e_request_latency_seconds mean 6.4448 s (n=32)
+  server image C=8 cold: vllm:inter_token_latency_seconds mean 0.0187 s (n=8160)
+  server image C=8 cold: vllm:request_prefill_kv_computed_tokens mean 437.0000 s (n=32)
+  server image C=8 cold: vllm:request_prefill_time_seconds mean 0.6455 s (n=32)
+  server image C=8 cold: vllm:request_queue_time_seconds mean 0.7018 s (n=32)
+  server image C=8 cold: vllm:request_time_per_output_token_seconds mean 0.0187 s (n=32)
+  server image C=8 cold: vllm:time_to_first_token_seconds mean 1.6772 s (n=32)
+  server video C=8 cold: vllm:e2e_request_latency_seconds mean 7.5581 s (n=32)
+  server video C=8 cold: vllm:inter_token_latency_seconds mean 0.0205 s (n=8160)
+  server video C=8 cold: vllm:request_prefill_kv_computed_tokens mean 597.0000 s (n=32)
+  server video C=8 cold: vllm:request_prefill_time_seconds mean 0.8795 s (n=32)
+  server video C=8 cold: vllm:request_queue_time_seconds mean 0.9524 s (n=32)
+  server video C=8 cold: vllm:request_time_per_output_token_seconds mean 0.0205 s (n=32)
+  server video C=8 cold: vllm:time_to_first_token_seconds mean 2.3338 s (n=32)
+results: /cache/mg-blog2/vllm/media_c8.json

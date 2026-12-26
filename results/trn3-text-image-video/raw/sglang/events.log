@@ -1,0 +1,60 @@
+[2026-12-26T00:31:13Z] START sglang on node ip-192-168-192-6.us-east-2.compute.internal; C levels: 1 2 4 8 16 32; model /cache/hf_cache/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1b461a261934254dc8f8a1cdce71687c72498b50
+[2026-12-26T00:31:13Z] sglang server C=1 parser=1 decode graphs [1] KV pool 16384 tokens: pid 214
+[2026-12-26T00:42:15Z] server C=1 ready after 662 s
+[2026-12-26T00:47:36Z] node ip-192-168-192-6.us-east-2.compute.internal load 77.44 160.37 165.65 before text client
+[2026-12-26T00:47:43Z] node ip-192-168-192-6.us-east-2.compute.internal load 76.10 157.34 164.61 before media check + vision cost
+[2026-12-26T00:48:22Z] node ip-192-168-192-6.us-east-2.compute.internal load 71.65 145.99 160.48 before text load C=1
+[2026-12-26T00:48:44Z] load after text C=1: 69.32 140.62 158.40
+[2026-12-26T00:48:44Z] node ip-192-168-192-6.us-east-2.compute.internal load 69.32 140.62 158.40 before image + clip load C=1
+[2026-12-26T00:49:03Z] load after media C=1: 75.62 137.31 156.92
+[2026-12-26T00:49:03Z] node ip-192-168-192-6.us-east-2.compute.internal load 75.62 137.31 156.92 before GSM8K C=1
+[2026-12-26T00:50:09Z] node ip-192-168-192-6.us-east-2.compute.internal load 68.50 123.09 150.68 before POPE subset
+[2026-12-26T00:50:09Z] POPE FAILED
+[2026-12-26T00:50:29Z] sglang server C=2 parser=1 decode graphs [1 2] KV pool 16384 tokens: pid 15058
+[2026-12-26T01:07:41Z] server C=2 ready after 1032 s
+[2026-12-26T01:08:46Z] node ip-192-168-192-6.us-east-2.compute.internal load 77.20 171.04 172.23 before text load C=2
+[2026-12-26T01:09:11Z] load after text C=2: 58.09 158.94 168.19
+[2026-12-26T01:09:11Z] node ip-192-168-192-6.us-east-2.compute.internal load 58.09 158.94 168.19 before image + clip load C=2
+[2026-12-26T01:09:36Z] load after media C=2: 45.03 147.77 164.25
+[2026-12-26T01:09:54Z] sglang server C=4 parser=1 decode graphs [1 2 4] KV pool 16384 tokens: pid 27959
+[2026-12-26T01:30:06Z] server C=4 ready after 1212 s
+[2026-12-26T01:30:06Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.31 14.41 51.43 before text load C=4
+[2026-12-26T01:30:31Z] load after text C=4: 15.41 14.51 50.48
+[2026-12-26T01:30:31Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.41 14.51 50.48 before image + clip load C=4
+[2026-12-26T01:30:59Z] load after media C=4: 16.89 14.89 49.65
+[2026-12-26T01:31:21Z] sglang server C=8 parser=1 decode graphs [1 4 8] KV pool 16384 tokens: pid 46187
+[2026-12-26T01:51:43Z] server C=8 ready after 1222 s
+[2026-12-26T01:51:43Z] node ip-192-168-192-6.us-east-2.compute.internal load 14.24 12.15 20.58 before text load C=8
+[2026-12-26T01:52:11Z] load after text C=8: 14.96 12.49 20.46
+[2026-12-26T01:52:11Z] node ip-192-168-192-6.us-east-2.compute.internal load 14.96 12.49 20.46 before image + clip load C=8
+[2026-12-26T01:52:44Z] load after media C=8: 15.67 12.95 20.32
+[2026-12-26T01:52:44Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.67 12.95 20.32 before GSM8K C=8
+[2026-12-26T01:53:23Z] sglang server C=16 parser=1 decode graphs [1 8 16] KV pool 16384 tokens: pid 72522
+[2026-12-26T02:13:55Z] server C=16 ready after 1232 s
+[2026-12-26T02:13:55Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.00 11.63 12.45 before text load C=16
+[2026-12-26T02:14:27Z] load after text C=16: 15.47 12.09 12.57
+[2026-12-26T02:14:27Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.47 12.09 12.57 before image + clip load C=16
+[2026-12-26T02:15:14Z] load after media C=16: 17.81 13.20 12.93
+[2026-12-26T02:15:14Z] node ip-192-168-192-6.us-east-2.compute.internal load 17.81 13.20 12.93 before GSM8K C=16
+[2026-12-26T02:15:49Z] sglang server C=32 parser=1 decode graphs [1 16 32] KV pool 32768 tokens: pid 115414
+[2026-12-26T02:38:22Z] server C=32 ready after 1353 s
+[2026-12-26T02:38:22Z] node ip-192-168-192-6.us-east-2.compute.internal load 22.46 16.98 15.80 before text load C=32
+[2026-12-26T02:39:01Z] load after text C=32: 25.31 18.38 16.33
+[2026-12-26T02:39:01Z] node ip-192-168-192-6.us-east-2.compute.internal load 25.31 18.38 16.33 before image + clip load C=32
+[2026-12-26T02:40:10Z] load after media C=32: 26.79 20.09 17.06
+[2026-12-26T02:40:10Z] node ip-192-168-192-6.us-east-2.compute.internal load 26.79 20.09 17.06 before GSM8K C=32
+[2026-12-26T02:40:46Z] sglang server C=1 parser=0 decode graphs [1] KV pool 16384 tokens: pid 192603
+[2026-12-26T02:47:58Z] server C=1 ready after 432 s
+[2026-12-26T02:47:58Z] node ip-192-168-192-6.us-east-2.compute.internal load 19.81 20.00 18.07 before gate
+[2026-12-26T02:48:23Z] DONE sglang
+[2026-12-26T04:54:00Z] eager score sglang image
+[2026-12-26T04:54:13Z] sglang server C=1 parser=1 decode graphs [1] KV pool 16384 tokens: pid 211
+[2026-12-26T04:54:49Z] eager score sglang video
+[2026-12-26T05:03:14Z] server C=1 ready after 541 s
+[2026-12-26T05:09:40Z] node ip-192-168-192-6.us-east-2.compute.internal load 78.75 173.19 199.94 before POPE subset
+[2026-12-26T05:18:23Z] node ip-192-168-192-6.us-east-2.compute.internal load 79.42 171.44 198.63 before GSM8K trace, 1 in flight
+[2026-12-26T05:18:43Z] sglang server C=8 parser=1 decode graphs [1 4 8] KV pool 16384 tokens: pid 6895
+[2026-12-26T05:33:06Z] server C=8 ready after 863 s
+[2026-12-26T05:35:51Z] node ip-192-168-192-6.us-east-2.compute.internal load 78.36 175.16 202.78 before GSM8K trace, 8 in flight
+[2026-12-26T05:38:43Z] DONE sglang POPE
+[2026-12-26T05:41:04Z] eager score sglang image

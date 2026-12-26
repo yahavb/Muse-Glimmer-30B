@@ -1,0 +1,4 @@
+════════ BENCH (max_tokens 256, ignore_eos, c2) ════════
+  image C=2  cold n=8/8 first-token med 0.152 s p90 0.187 s (first text 0.215 s) | decode/stream med 107.02 min 105.35 tok/s | total 201.96 tok/s | wall 10.14 s | tokens [256] | prompt tokens [437]
+  video C=2  cold n=8/8 first-token med 0.269 s p90 0.335 s (first text 0.358 s) | decode/stream med 105.06 min 102.31 tok/s | total 189.86 tok/s | wall 10.79 s | tokens [256] | prompt tokens [597]
+results: /cache/mg-blog/sglang/media_c2.json

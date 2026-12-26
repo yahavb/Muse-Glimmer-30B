@@ -1,0 +1,142 @@
+PROVENANCE repo: blog-image-video 1cd32eee4e7add709f3259d5ca567718fdfeabb2 — trn3 sweep driver and jobs (SGLang plugin fb5c50b and vLLM, same node): text, image, clip at C=1..32
+PROVENANCE sglang-neuron: muse-glimmer-vision fb5c50b18a9de65f4d8f36da40c93df10ef3113c — Merge remote-tracking branch 'fork/vision' into muse-merge-vision
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[notice] To update, run: pip install --upgrade pip
+PROVENANCE pip: {'sglang': '0.5.24.dev413+g43881a7', 'sglang-neuron': '0.1.0', 'torch': '2.14.0', 'torch-neuronx': '2.14.3.0.1+b1b6c66', 'neuronx-cc': '2.28.7631.0+8f7b0cf5', 'transformers': '5.19.0'} plugin at /tmp/sglang-neuron/sglang_neuron
+PROVENANCE env: MUSE_GLIMMER_HS_OPROJ=1
+PROVENANCE env: MUSE_GLIMMER_IMAGE_SHAPES=644x476
+PROVENANCE env: MUSE_GLIMMER_LM_HEAD_IN_OUT=1
+PROVENANCE env: MUSE_GLIMMER_MLP_KERN=1
+PROVENANCE env: MUSE_GLIMMER_MLP_SPLIT=1
+PROVENANCE env: MUSE_GLIMMER_NEURON_MODEL_TYPE=transformer
+PROVENANCE env: MUSE_GLIMMER_NORM_ADD=1
+PROVENANCE env: MUSE_GLIMMER_NORM_ATTN=1
+PROVENANCE env: MUSE_GLIMMER_PREFILL_BUCKETS=128,512
+PROVENANCE env: MUSE_GLIMMER_TKG_ATTN=1
+PROVENANCE env: MUSE_GLIMMER_TKG_FUSED_NORM=1
+PROVENANCE env: MUSE_GLIMMER_TKG_HEADSPLIT=1
+PROVENANCE env: MUSE_GLIMMER_TKG_SB_OUT=1
+PROVENANCE env: MUSE_GLIMMER_VISION_TP=1
+PROVENANCE env: SGLANG_NEURON_DECODE_CONTEXTS=256,512
+compile cache /cache/mg-muse/cc/3b1cbe5687df: 0 NEFFs
+[2026-12-26T00:31:13Z] START sglang on node ip-192-168-192-6.us-east-2.compute.internal; C levels: 1 2 4 8 16 32; model /cache/hf_cache/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1b461a261934254dc8f8a1cdce71687c72498b50
+[2026-12-26T00:31:13Z] sglang server C=1 parser=1 decode graphs [1] KV pool 16384 tokens: pid 214
+[2026-12-26T00:42:15Z] server C=1 ready after 662 s
+[2026-12-26T00:47:36Z] node ip-192-168-192-6.us-east-2.compute.internal load 77.44 160.37 165.65 before text client
+── greedy repeat over 4 runs: PASS (identical)
+SUMMARY sglang: warm runs=3 completion_tokens=256 ttft_s=0.058 decode_tok_s=161.69 e2e_s=1.63 (spread ttft 0.001 s, decode 0.23 tok/s, e2e 0.00 s)
+TEXT CLIENT: PASS
+[2026-12-26T00:47:43Z] node ip-192-168-192-6.us-east-2.compute.internal load 76.10 157.34 164.61 before media check + vision cost
+  text: PASS | 0.70 s | prompt 41 completion 107 tokens | finish stop
+    answer   : 'Still water mirrors snow-capped peaks under silent, pale morning light.'
+  image: PASS | 0.83 s | prompt 432 completion 110 tokens | finish stop
+    answer   : 'A solitary tree stands in a lake before mountains under blue sky.'
+  video: PASS | 0.73 s | prompt 592 completion 73 tokens | finish stop
+    answer   : 'White cat wearing tortoise sunglasses by the ocean.'
+CHECK PASS
+  image: 438 prompt tokens: first token 0.121 s with media vs 0.064 s text-only (442 tokens) -> vision cost 0.058 s
+  video: 598 prompt tokens: first token 0.217 s with media vs 0.104 s text-only (602 tokens) -> vision cost 0.113 s
+[2026-12-26T00:48:22Z] node ip-192-168-192-6.us-east-2.compute.internal load 71.65 145.99 160.48 before text load C=1
+  text C=1: Successful requests:                     4         
+  text C=1: Output token throughput (tok/s):         144.51    
+  text C=1: Median TTFT (ms):                        106.17    
+  text C=1: Mean TPOT (ms):                          6.51      
+  text C=1: Median TPOT (ms):                        6.51      
+[2026-12-26T00:48:44Z] load after text C=1: 69.32 140.62 158.40
+[2026-12-26T00:48:44Z] node ip-192-168-192-6.us-east-2.compute.internal load 69.32 140.62 158.40 before image + clip load C=1
+  image C=1  cold n=4/4 first-token med 0.144 s p90 0.174 s (first text 0.163 s) | decode/stream med 154.37 min 153.95 tok/s | total 142.45 tok/s | wall 7.19 s | tokens [256] | prompt tokens [437]
+  video C=1  cold n=4/4 first-token med 0.262 s p90 0.280 s (first text 0.281 s) | decode/stream med 153.65 min 153.42 tok/s | total 133.00 tok/s | wall 7.70 s | tokens [256] | prompt tokens [597]
+[2026-12-26T00:49:03Z] load after media C=1: 75.62 137.31 156.92
+[2026-12-26T00:49:03Z] node ip-192-168-192-6.us-east-2.compute.internal load 75.62 137.31 156.92 before GSM8K C=1
+Latency: 64.783 s
+Output throughput: 132.102 token/s
+GSM8K_PREDS [18, 3, 70000, 540, 20, 64, 260, 160, 45, 460, 366, 694, 12, 18, 60, 125, 230, 57500, 7, 6, 15, 14, 7, 8, 26, 2, 243, 16, 25, 104, 109, 80, 35, 70, 23, 9, 75, 2, 10, 18, 8, 200, 26, 48, 20, 44, 163, 800, 8, 30, 294, 5, 15, 40, 40, 14, 3, 83, 57, 187, 17, 1430, 25000, 1596, 300, 36, 48, 595, 36, 60, 7425, 60, 221, 255, 88, 60, 5, 100, 6, 70, 10, 17, 623, 600, 15, 44, 22, 9360, 8000, 24, 225, 28, 4, 36, 348, 40, 3, 12, 5, 58]
+[2026-12-26T00:50:09Z] node ip-192-168-192-6.us-east-2.compute.internal load 68.50 123.09 150.68 before POPE subset
+[2026-12-26T00:50:09Z] POPE FAILED
+[2026-12-26T00:50:29Z] sglang server C=2 parser=1 decode graphs [1 2] KV pool 16384 tokens: pid 15058
+[2026-12-26T01:07:41Z] server C=2 ready after 1032 s
+[2026-12-26T01:08:46Z] node ip-192-168-192-6.us-east-2.compute.internal load 77.20 171.04 172.23 before text load C=2
+  text C=2: Successful requests:                     8         
+  text C=2: Output token throughput (tok/s):         199.91    
+  text C=2: Median TTFT (ms):                        142.07    
+  text C=2: Mean TPOT (ms):                          9.44      
+  text C=2: Median TPOT (ms):                        9.45      
+[2026-12-26T01:09:11Z] load after text C=2: 58.09 158.94 168.19
+[2026-12-26T01:09:11Z] node ip-192-168-192-6.us-east-2.compute.internal load 58.09 158.94 168.19 before image + clip load C=2
+  image C=2  cold n=8/8 first-token med 0.152 s p90 0.187 s (first text 0.215 s) | decode/stream med 107.02 min 105.35 tok/s | total 201.96 tok/s | wall 10.14 s | tokens [256] | prompt tokens [437]
+  video C=2  cold n=8/8 first-token med 0.269 s p90 0.335 s (first text 0.358 s) | decode/stream med 105.06 min 102.31 tok/s | total 189.86 tok/s | wall 10.79 s | tokens [256] | prompt tokens [597]
+[2026-12-26T01:09:36Z] load after media C=2: 45.03 147.77 164.25
+[2026-12-26T01:09:54Z] sglang server C=4 parser=1 decode graphs [1 2 4] KV pool 16384 tokens: pid 27959
+[2026-12-26T01:30:06Z] server C=4 ready after 1212 s
+[2026-12-26T01:30:06Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.31 14.41 51.43 before text load C=4
+  text C=4: Successful requests:                     16        
+  text C=4: Output token throughput (tok/s):         363.71    
+  text C=4: Median TTFT (ms):                        258.03    
+  text C=4: Mean TPOT (ms):                          10.11     
+  text C=4: Median TPOT (ms):                        10.01     
+[2026-12-26T01:30:31Z] load after text C=4: 15.41 14.51 50.48
+[2026-12-26T01:30:31Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.41 14.51 50.48 before image + clip load C=4
+  image C=4  cold n=16/16 first-token med 0.232 s p90 0.344 s (first text 0.372 s) | decode/stream med 100.29 min 95.94 tok/s | total 368.81 tok/s | wall 11.11 s | tokens [256] | prompt tokens [437]
+  video C=4  cold n=16/16 first-token med 0.403 s p90 0.590 s (first text 0.619 s) | decode/stream med 96.09 min 89.56 tok/s | total 334.97 tok/s | wall 12.23 s | tokens [256] | prompt tokens [597]
+[2026-12-26T01:30:59Z] load after media C=4: 16.89 14.89 49.65
+[2026-12-26T01:31:21Z] sglang server C=8 parser=1 decode graphs [1 4 8] KV pool 16384 tokens: pid 46187
+[2026-12-26T01:51:43Z] server C=8 ready after 1222 s
+[2026-12-26T01:51:43Z] node ip-192-168-192-6.us-east-2.compute.internal load 14.24 12.15 20.58 before text load C=8
+  text C=8: Successful requests:                     32        
+  text C=8: Output token throughput (tok/s):         628.87    
+  text C=8: Median TTFT (ms):                        427.72    
+  text C=8: Mean TPOT (ms):                          11.14     
+  text C=8: Median TPOT (ms):                        11.09     
+[2026-12-26T01:52:11Z] load after text C=8: 14.96 12.49 20.46
+[2026-12-26T01:52:11Z] node ip-192-168-192-6.us-east-2.compute.internal load 14.96 12.49 20.46 before image + clip load C=8
+  image C=8  cold n=32/32 first-token med 0.396 s p90 0.647 s (first text 0.688 s) | decode/stream med 91.01 min 83.08 tok/s | total 639.88 tok/s | wall 12.80 s | tokens [256] | prompt tokens [437]
+  video C=8  cold n=32/32 first-token med 0.678 s p90 1.112 s (first text 1.146 s) | decode/stream med 84.57 min 73.55 tok/s | total 554.77 tok/s | wall 14.77 s | tokens [256] | prompt tokens [597]
+[2026-12-26T01:52:44Z] load after media C=8: 15.67 12.95 20.32
+[2026-12-26T01:52:44Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.67 12.95 20.32 before GSM8K C=8
+Latency: 20.057 s
+Output throughput: 427.972 token/s
+GSM8K_PREDS [18, 3, 70000, 540, 20, 64, 260, 160, 45, 460, 366, 694, 12, 18, 60, 125, 230, 57500, 7, 6, 15, 14, 7, 8, 26, 2, 243, 16, 25, 104, 109, 80, 35, 70, 23, 9, 75, 2, 10, 18, 8, 200, 26, 48, 20, 44, 163, 800, 8, 30, 294, 5, 15, 40, 40, 14, 3, 83, 57, 187, 17, 1430, 25000, 1596, 300, 36, 48, 595, 36, 60, 7425, 60, 221, 255, 88, 60, 5, 100, 0, 70, 10, 17, 623, 600, 15, 44, 22, 9360, 8000, 24, 225, 28, 4, 36, 348, 40, 3, 12, 5, 58]
+[2026-12-26T01:53:23Z] sglang server C=16 parser=1 decode graphs [1 8 16] KV pool 16384 tokens: pid 72522
+[2026-12-26T02:13:55Z] server C=16 ready after 1232 s
+[2026-12-26T02:13:55Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.00 11.63 12.45 before text load C=16
+  text C=16: Successful requests:                     64        
+  text C=16: Output token throughput (tok/s):         921.26    
+  text C=16: Median TTFT (ms):                        769.80    
+  text C=16: Mean TPOT (ms):                          14.40     
+  text C=16: Median TPOT (ms):                        14.39     
+[2026-12-26T02:14:27Z] load after text C=16: 15.47 12.09 12.57
+[2026-12-26T02:14:27Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.47 12.09 12.57 before image + clip load C=16
+  image C=16 cold n=64/64 first-token med 0.768 s p90 1.216 s (first text 1.325 s) | decode/stream med 71.28 min 59.24 tok/s | total 942.32 tok/s | wall 17.39 s | tokens [256] | prompt tokens [438]
+  video C=16 cold n=64/64 first-token med 1.248 s p90 2.060 s (first text 2.230 s) | decode/stream med 63.01 min 50.96 tok/s | total 773.37 tok/s | wall 21.19 s | tokens [256] | prompt tokens [598]
+[2026-12-26T02:15:14Z] load after media C=16: 17.81 13.20 12.93
+[2026-12-26T02:15:14Z] node ip-192-168-192-6.us-east-2.compute.internal load 17.81 13.20 12.93 before GSM8K C=16
+Latency: 16.100 s
+Output throughput: 532.179 token/s
+GSM8K_PREDS [18, 3, 70000, 540, 20, 64, 260, 160, 45, 460, 366, 694, 12, 18, 60, 125, 230, 57500, 7, 6, 15, 14, 7, 8, 26, 2, 243, 16, 25, 104, 109, 80, 35, 70, 23, 9, 75, 2, 10, 18, 8, 200, 26, 48, 20, 44, 163, 800, 8, 30, 294, 5, 15, 40, 40, 14, 3, 83, 57, 187, 17, 1430, 25000, 1596, 300, 36, 48, 595, 36, 60, 7425, 60, 221, 255, 88, 60, 5, 100, 0, 70, 10, 17, 623, 600, 15, 44, 22, 9360, 8000, 24, 225, 28, 4, 36, 348, 40, 3, 12, 5, 58]
+[2026-12-26T02:15:49Z] sglang server C=32 parser=1 decode graphs [1 16 32] KV pool 32768 tokens: pid 115414
+[2026-12-26T02:38:22Z] server C=32 ready after 1353 s
+[2026-12-26T02:38:22Z] node ip-192-168-192-6.us-east-2.compute.internal load 22.46 16.98 15.80 before text load C=32
+  text C=32: Successful requests:                     128       
+  text C=32: Output token throughput (tok/s):         1311.09   
+  text C=32: Median TTFT (ms):                        1509.07   
+  text C=32: Mean TPOT (ms):                          18.62     
+  text C=32: Median TPOT (ms):                        18.53     
+[2026-12-26T02:39:01Z] load after text C=32: 25.31 18.38 16.33
+[2026-12-26T02:39:01Z] node ip-192-168-192-6.us-east-2.compute.internal load 25.31 18.38 16.33 before image + clip load C=32
+  image C=32 cold n=128/128 first-token med 1.499 s p90 2.454 s (first text 2.667 s) | decode/stream med 54.22 min 41.15 tok/s | total 1319.90 tok/s | wall 24.83 s | tokens [256] | prompt tokens [438]
+  video C=32 cold n=128/128 first-token med 2.510 s p90 4.102 s (first text 4.448 s) | decode/stream med 45.36 min 32.67 tok/s | total 1010.51 tok/s | wall 32.43 s | tokens [256] | prompt tokens [598]
+[2026-12-26T02:40:10Z] load after media C=32: 26.79 20.09 17.06
+[2026-12-26T02:40:10Z] node ip-192-168-192-6.us-east-2.compute.internal load 26.79 20.09 17.06 before GSM8K C=32
+Latency: 13.346 s
+Output throughput: 642.974 token/s
+GSM8K_PREDS [18, 3, 70000, 540, 20, 64, 260, 160, 45, 460, 366, 694, 12, 18, 60, 125, 230, 57500, 7, 6, 15, 14, 7, 8, 26, 2, 243, 16, 25, 104, 109, 80, 35, 70, 23, 9, 75, 2, 10, 18, 8, 200, 26, 48, 20, 44, 163, 800, 8, 30, 294, 5, 15, 40, 40, 14, 3, 83, 57, 187, 17, 1430, 25000, 1596, 300, 36, 48, 595, 36, 60, 7425, 60, 221, 255, 88, 60, 5, 100, 0, 70, 10, 17, 623, 600, 15, 44, 22, 9360, 8000, 24, 225, 28, 4, 36, 348, 40, 3, 12, 5, 58]
+[2026-12-26T02:40:46Z] sglang server C=1 parser=0 decode graphs [1] KV pool 16384 tokens: pid 192603
+[2026-12-26T02:47:58Z] server C=1 ready after 432 s
+[2026-12-26T02:47:58Z] node ip-192-168-192-6.us-east-2.compute.internal load 19.81 20.00 18.07 before gate
+GATE image: prompt_tokens=432 completion=110 0.84s repeat_identical=True match=False prefix=149/433 ref_prompt_tokens=432
+GATE video: prompt_tokens=592 completion=73 0.73s repeat_identical=True match=False prefix=343/350 ref_prompt_tokens=592
+GATE text: prompt_tokens=41 completion=107 0.70s repeat_identical=True match=False prefix=77/390 ref_prompt_tokens=40
+GATE DIFF
+[2026-12-26T02:48:23Z] DONE sglang

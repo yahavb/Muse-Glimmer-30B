@@ -1,0 +1,23 @@
+TIMING sglang known1: prompt_tokens=71 completion_tokens=42 ttft_s=0.070 decode_tok_s=173.55 e2e_s=0.31
+   reasoning: 'What is 17 * 23? Answer with the number only.\n\nAnswer with the number only.\n\n17*23 = 391\n\nOutput number only.'
+   answer   : '391'
+   PASS (want '391')
+TIMING sglang known2: prompt_tokens=69 completion_tokens=44 ttft_s=0.059 decode_tok_s=171.95 e2e_s=0.31
+   reasoning: 'What is the capital of France? Answer in one word.\n\nAnswer in one word. Capital of France is Paris.\n\nShould answer in one word. Probably "Paris".'
+   answer   : 'Paris'
+   PASS (want 'paris')
+TIMING sglang free1: prompt_tokens=64 completion_tokens=256 ttft_s=0.059 decode_tok_s=161.13 e2e_s=1.64
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantu"
+TIMING sglang free2: prompt_tokens=64 completion_tokens=256 ttft_s=0.058 decode_tok_s=161.69 e2e_s=1.63
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantu"
+TIMING sglang free3: prompt_tokens=64 completion_tokens=256 ttft_s=0.058 decode_tok_s=161.52 e2e_s=1.64
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantu"
+TIMING sglang free4: prompt_tokens=64 completion_tokens=256 ttft_s=0.056 decode_tok_s=161.75 e2e_s=1.63
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms explanation. Probably analogy. No excessive jargon. Provide clear explanation.\n\nProbably mention qubits, superposition, entanglement, quantum gates, difference from classical bits.\n\nKeep simple. Maybe use coin analogy.\n\nProvide concise'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\n**Classical computers vs Quantum computers**\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nA quantu"
+── greedy repeat over 4 runs: PASS (identical)
+SUMMARY sglang: warm runs=3 completion_tokens=256 ttft_s=0.058 decode_tok_s=161.69 e2e_s=1.63 (spread ttft 0.001 s, decode 0.23 tok/s, e2e 0.00 s)
+TEXT CLIENT: PASS

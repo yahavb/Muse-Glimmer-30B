@@ -1,0 +1,23 @@
+TIMING vllm known1: prompt_tokens=70 completion_tokens=38 ttft_s=0.143 decode_tok_s=120.50 e2e_s=0.45
+   reasoning: 'What is 17 * 23? Answer with the number only.\n\n17*23 = 391\n\nAnswer with number only.\n\n391'
+   answer   : '391'
+   PASS (want '391')
+TIMING vllm known2: prompt_tokens=68 completion_tokens=43 ttft_s=0.108 decode_tok_s=112.94 e2e_s=0.48
+   reasoning: 'What is the capital of France? Answer in one word.\n\nAnswer in one word. Capital of France is Paris.\n\nShould output one word. Probably "Paris".'
+   answer   : 'Paris'
+   PASS (want 'paris')
+TIMING vllm free1: prompt_tokens=63 completion_tokens=256 ttft_s=0.112 decode_tok_s=112.03 e2e_s=2.39
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms. Probably analogy. No excessive jargon. Provide clear explanation.\n\nUse simple terms. Maybe bits vs qubits, superposition, entanglement. Use everyday analogy.\n\nShould be concise but thorough.\n\nNo disallowed content. Fine.\n\nProvide simp'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\nThink of a normal computer first:\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nTo do a calculation"
+TIMING vllm free2: prompt_tokens=63 completion_tokens=256 ttft_s=0.103 decode_tok_s=112.81 e2e_s=2.36
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms. Probably analogy. No excessive jargon. Provide clear explanation.\n\nUse simple terms. Maybe bits vs qubits, superposition, entanglement. Use everyday analogy.\n\nShould be concise but thorough.\n\nNo disallowed content. Fine.\n\nProvide simp'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\nThink of a normal computer first:\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nTo do a calculation"
+TIMING vllm free3: prompt_tokens=63 completion_tokens=256 ttft_s=0.102 decode_tok_s=112.85 e2e_s=2.36
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms. Probably analogy. No excessive jargon. Provide clear explanation.\n\nUse simple terms. Maybe bits vs qubits, superposition, entanglement. Use everyday analogy.\n\nShould be concise but thorough.\n\nNo disallowed content. Fine.\n\nProvide simp'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\nThink of a normal computer first:\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nTo do a calculation"
+TIMING vllm free4: prompt_tokens=63 completion_tokens=256 ttft_s=0.102 decode_tok_s=112.95 e2e_s=2.36
+   reasoning: 'Explain quantum computing in simple terms.\n\nWe need simple terms. Probably analogy. No excessive jargon. Provide clear explanation.\n\nUse simple terms. Maybe bits vs qubits, superposition, entanglement. Use everyday analogy.\n\nShould be concise but thorough.\n\nNo disallowed content. Fine.\n\nProvide simp'
+   answer   : "Quantum computing is just a different way of doing calculations, using the weird rules of quantum physics instead of the rules of normal electronics.\n\nThink of a normal computer first:\n\nA normal computer uses **bits**. A bit is like a light switch: it's either ON = 1 or OFF = 0.\n\nTo do a calculation"
+── greedy repeat over 4 runs: PASS (identical)
+SUMMARY vllm: warm runs=3 completion_tokens=256 ttft_s=0.102 decode_tok_s=112.85 e2e_s=2.36 (spread ttft 0.001 s, decode 0.14 tok/s, e2e 0.00 s)
+TEXT CLIENT: PASS

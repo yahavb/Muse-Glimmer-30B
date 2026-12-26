@@ -1,0 +1,15 @@
+════════ CORRECTNESS (greedy, no ignore_eos) ════════
+  text: PASS | 0.85 s | prompt 40 completion 87 tokens | finish stop
+    answer   : 'Still water mirrors snow-capped peaks under silent blue sky.'
+    reasoning: 'In at most 12 words, describe a calm mountain lake.\n\nNeed <=12 words. Provide description.\n\nMaybe "Still water mirrors snow-capped peaks under silent blue sky." Count words: Still(1) water2 mirrors3 snow-capped4 peaks5 under6 silent7 blue8 sky9. Good.\n\nReturn.'
+  image: PASS | 3.16 s | prompt 432 completion 110 tokens | finish stop
+    answer   : 'A solitary tree stands in a lake before mountains under blue sky.'
+    reasoning: 'In at most 12 words, what do you see?\n\nDescribe image: lone tree in lake with mountains sky clouds.\n\nAt most 12 words. Probably: "A solitary tree stands in a lake before mountains under blue sky." That\'s 13? Count. A(1) solitary2 tree3 stands4 in5 a6 lake7 before8 mountains9 under10 blue11 sky12. Th'
+  video: PASS | 1.22 s | prompt 592 completion 74 tokens | finish stop
+    answer   : 'White cat wearing tortoise sunglasses by the ocean.'
+    reasoning: 'In at most 12 words, what do you see?\n\nDescribe image: white cat with sunglasses at beach water.\n\nMaybe: White cat wearing tortoise sunglasses by ocean.\n\nCount words. "White cat wearing tortoise sunglasses by ocean" = 7 words.\n\nReturn.'
+CHECK PASS
+════════ VISION COST (C=1, cold) ════════
+  image: 438 prompt tokens: first token 0.387 s with media vs 0.076 s text-only (442 tokens) -> vision cost 0.311 s
+  video: 598 prompt tokens: first token 0.554 s with media vs 0.075 s text-only (602 tokens) -> vision cost 0.479 s
+results: /cache/mg-blog2/vllm/check_vcost.json

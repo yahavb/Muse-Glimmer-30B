@@ -1,0 +1,157 @@
+Defaulted container "vllm" out of: vllm, neuron-healthcheck (init)
+PROVENANCE repo: blog-image-video a479fdb08bd7e7d460376803bbbd6943ce735e24 — trn3 sweep: sglang-neuron 6bbd0ef with the prefill fix (PREFILL_BUCKETS 128-896, PREFILL_FRESH=2); G
+PROVENANCE vllm-neuron: muse-tkg-attn fa94e71f6148a503d6c2774d7bff1de629a7a071 — muse_glimmer: opt-in MUSE_GLIMMER_TKG_KV_WRITE (decode kernel writes K/V in place, update_cache=True)
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+PROVENANCE pip: libtorch-neuronx-lite==2.13.0.1.0.4452+284c23a0
+PROVENANCE pip: -e git+https://github.com/yahavb/vllm-neuron.git@fa94e71f6148a503d6c2774d7bff1de629a7a071#egg=muse_glimmer_neuron&subdirectory=contrib/models/muse_glimmer
+PROVENANCE pip: neuronx-cc==2.29.16866.0+afdc7c06
+PROVENANCE pip: torch==2.13.0+cpu
+PROVENANCE pip: transformers==5.17.0
+PROVENANCE env: MUSE_GLIMMER_TKG_KV_WRITE=1
+PROVENANCE env: MUSE_GLIMMER_KV_ONEHOT_GATHER=1
+PROVENANCE env: NEURON_CC_FLAGS=--model-type=transformer
+PROVENANCE env: VLLM_NEURON_BACKEND=neuron_native
+PROVENANCE env: MUSE_GLIMMER_TKG_ATTN=1
+dropped stale NKI index 670c53b0a219ccb9e35ea7676afd807c.json (missing artifacts/7885a8f99577ac75efaec991b78ca029e2081661f12a692e37fd95d60a58d0b0/nkilib.core.attention.gen_mask_tkg.gen_mask_tkg_hbm_lnc0_c28ec532d6aff31d6.colz)
+dropped stale NKI index 104cece1113af1e10155fe0ff440066b.json (missing artifacts/4a18746bad8d4bfaf89221396e0d31681d1cbeb7649c36ee72f339fd429d79c9/vllm_neuron.functional.attention.attention_decode._torch_compatible_attention_block_tkg_kernel_lnc0_cafbf2e95781a17c3.colz)
+dropped stale NKI index 230509d4dde339d1de1fd734d7595670.json (missing artifacts/6163e00758587cf4b403312ff576602f7d132ce22ddc7294b7bf8952b9c24382/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c1bf47471f9f8ca21.colz)
+dropped stale NKI index ae51d3d6b15a7f6607b218ef1f0e3292.json (missing artifacts/b92fdb23056211dd32233f9aa1c54187b89c19f2f9d8fecb3b45466dad0fa0f4/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_cc85675ecb2823b73.colz)
+dropped stale NKI index ee6ba6a6fd06499129941782b18d8afa.json (missing artifacts/5b949f22cccb8f551f6a066d0407f2e5c20f43b8c93b0beb4b4628a678e73f34/nkilib.core.cumsum.cumsum.cumsum_lnc0_c4d55dfa4ca29f7ac.colz)
+dropped stale NKI index cc88d84ded3ca10cd559493325ea509e.json (missing artifacts/c8ba8f3222eca84ca6ae5f94d0629f1d8ce04ea13060a126434f0fee97228b58/nkilib.core.attention.gen_mask_tkg.gen_mask_tkg_hbm_lnc0_ca9e9ac0c04f7a9f8.colz)
+dropped stale NKI index 76e73ec317bccc46804a715931aedc01.json (missing artifacts/433c2885afe89144c5cbbbb80b2837305ec796d1b564642bd795021d04ecae3d/vllm_neuron.functional.attention.attention_decode._torch_compatible_attention_block_tkg_kernel_lnc0_c54a207f083e4a3ec.colz)
+dropped stale NKI index 9d406bc6d5283e2c91fc6221d5b40a25.json (missing artifacts/b240eb863fa497e392f08c48b26496113936667d5e3e094e0d6862f461428748/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c9e68d6bc632a6c94.colz)
+dropped stale NKI index adfa99e9f3c6a7caf61d44992bd9ff53.json (missing artifacts/6728c644bb70d5834d65afeb277533b82b805a354d9d6502993885223c0cb452/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_cbe6289048692ef90.colz)
+dropped stale NKI index 5098bc16713308aeb137d40721a6284c.json (missing artifacts/11590d730d2456fe66a4d635f4ae4ad016eb145a43efa43e4d666262596d84f2/nkilib.core.cumsum.cumsum.cumsum_lnc0_cdbdda81792f9b63c.colz)
+dropped stale NKI index 0134f5bd97c89851c16b47aac7df00b5.json (missing artifacts/b2f2be19af004ac4d2169dd2258dc4012a9cf909ec48cde3713560bc909ef667/nkilib.core.attention.gen_mask_tkg.gen_mask_tkg_hbm_lnc0_cadfc17b267116336.colz)
+dropped stale NKI index fee2fa1b7733ec0cd8d1350c151a7f39.json (missing artifacts/18cab27bb3ecaf83c3afc6e2d58f52010906c28bb5ce19c20ca4ea97e843fca9/vllm_neuron.functional.attention.attention_decode._torch_compatible_attention_block_tkg_kernel_lnc0_c36654899305f04d1.colz)
+dropped stale NKI index c0a615eda543da895264574480bc6584.json (missing artifacts/8cc35ebe01836d67acaa4677e08d9efad5196c4bf41eb747c863fc71ed10821b/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c0540863d584bf13f.colz)
+dropped stale NKI index 9a0aba2dc2ae2af0131bc53983af48b9.json (missing artifacts/ef6a0fd0b87a5f605b8d9eb6c88c4580b6e4a858ea196da992f3acc3a2afef90/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c458fd5c89bacb4fc.colz)
+dropped stale NKI index 782108bcb962db2409c4639a4938b4bf.json (missing artifacts/1b63258273418cd41733faf0aeffdd6711b4bf236153ed6abcbd24ae67a94023/nkilib.core.cumsum.cumsum.cumsum_lnc0_c0b0d57516d5b310a.colz)
+dropped stale NKI index 0ed2403d2dccf265efb95fee16e63d70.json (missing artifacts/04fc1b37e7dd331baca4a1b57cec13f7936aec9441ef059bd8d777964ec2ba31/nkilib.core.attention.gen_mask_tkg.gen_mask_tkg_hbm_lnc0_c8ed11dc26ebe667f.colz)
+dropped stale NKI index 85c9a9c4b20722a3fe59108e4f1c291e.json (missing artifacts/2333f05962d0112549fbf82da5735fc91c1b3872364987fe89147cea6ae41980/vllm_neuron.functional.attention.attention_decode._torch_compatible_attention_block_tkg_kernel_lnc0_c76b60b8590833d43.colz)
+dropped stale NKI index 26632c9690718fe46c12fbaf546eef18.json (missing artifacts/29210d51c6ccd719f83cf56874eeeb892072881ab4c7e54a11720d6011cda008/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c79e357b468e0c05d.colz)
+dropped stale NKI index 2d93bbef2fe57e3b2493f1e1cd710037.json (missing artifacts/d7bf1339c38ce0f11a0578915151266077d5086d8385ca1729d2a0bccd922bba/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_cebf8951652a125ad.colz)
+dropped stale NKI index ac3ed3a73fe47cc29292daff6be32a33.json (missing artifacts/0dbd4b4f992afa0f22f82a552ad474b299e9c7e762dfde3dd7fca8ae5285bab2/nkilib.core.cumsum.cumsum.cumsum_lnc0_c957635a8de48fcab.colz)
+dropped stale NKI index 5bfb73f5b452a56743dd524445ad08b6.json (missing artifacts/2ff2ac43129a6940d71522760a862da9177c815fe9771ec9338d920775f7aa71/nkilib.core.attention.gen_mask_tkg.gen_mask_tkg_hbm_lnc0_c045998535e4f0c46.colz)
+dropped stale NKI index 5b5f12e742238625ca6a64eef5c9c0a0.json (missing artifacts/9c432b1f3dfba3bb23855413879bb338a8c21aab67053f9e2cbfbe7d6f7b70b5/vllm_neuron.functional.attention.attention_decode._torch_compatible_attention_block_tkg_kernel_lnc0_c8495fcfabf0d0f16.colz)
+dropped stale NKI index 609a2e19bcddcb902651864b4e0b7c87.json (missing artifacts/ba000792a3368c3041fcbe46f26f568e2e9e11ce5bc21f06ec6c1e64e9c3d24e/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_cda15c37387a2543b.colz)
+dropped stale NKI index c4843fc1a8358d03a0e577764a25020f.json (missing artifacts/127bc4523b45d26021bb77265eda72bf630cd74c18606f7edc9f983fe95cc4bb/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c75f8c384517a3097.colz)
+dropped stale NKI index 86945f05964c061ce5f178ece2a99dc6.json (missing artifacts/293bedebedcf04acb6ed8e204ce6bd9518a8484af4ca2c5ec0b74312d2bac832/nkilib.core.cumsum.cumsum.cumsum_lnc0_cb60553c860b35ad1.colz)
+dropped stale NKI index 7aa3fc3dead0df74cb89d0864cc8775b.json (missing artifacts/e6d2d9e574acbb15cb73fdd989245d10d3be0d3d6cfc3dd842b4f6e101061627/nkilib.core.attention.gen_mask_tkg.gen_mask_tkg_hbm_lnc0_c4f5f77b33a5cd627.colz)
+dropped stale NKI index f94c3c3da9733b3eab7778ceab42d232.json (missing artifacts/ef585d10462765aafe65e87a670598d4246585d87d69f8a8f9887a47df557b50/vllm_neuron.functional.attention.attention_decode._torch_compatible_attention_block_tkg_kernel_lnc0_c54f529d1945967e6.colz)
+dropped stale NKI index 350ebc9b12eddd45ec52e0933b569f7b.json (missing artifacts/a3a7dbb455310128885957c571a51dad70047e1340146df46ea2b2ecfd8b4968/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c33ef081ebbf60375.colz)
+dropped stale NKI index 58c07a56abcec51f3b8a72cf594006c6.json (missing artifacts/c4ecef1d7faabc9abeb821351876eb9f0977e275e0b149f2034d55d2de058d2e/nkilib.experimental.topk.gpsimd_topk.gpsimd_topk_lnc0_c2143b8a8c2ffc1fc.colz)
+dropped stale NKI index f15c7663b092d7114659256487e44d07.json (missing artifacts/a4e490aaa0b0940017bdef4330a8f2914642dfe7b38625ffac5a70966f7a5cfa/nkilib.core.cumsum.cumsum.cumsum_lnc0_c8dbd80c07690e322.colz)
+NEFF cache at start: 28 NEFFs
+[2026-12-26T22:02:46Z] START vllm on node ip-192-168-192-6.us-east-2.compute.internal; C levels: 1 2 4 8 16 32; model /cache/hf_cache/hub/models--meta-models--Muse-Glimmer-30B/snapshots/1b461a261934254dc8f8a1cdce71687c72498b50
+[2026-12-26T22:02:46Z] vllm server C=1 parser=1 seq bucket [1] KV blocks 512 encoder cache blocks 16: pid 112
+[2026-12-26T22:04:37Z] server C=1 ready after 111 s
+[2026-12-26T22:04:37Z] node ip-192-168-192-6.us-east-2.compute.internal load 10.44 7.84 12.43 before text client
+── greedy repeat over 4 runs: PASS (identical)
+SUMMARY vllm: warm runs=3 completion_tokens=256 ttft_s=0.102 decode_tok_s=112.85 e2e_s=2.36 (spread ttft 0.001 s, decode 0.14 tok/s, e2e 0.00 s)
+TEXT CLIENT: PASS
+[2026-12-26T22:04:47Z] node ip-192-168-192-6.us-east-2.compute.internal load 11.37 8.12 12.48 before media check + vision cost
+  text: PASS | 0.85 s | prompt 40 completion 87 tokens | finish stop
+    answer   : 'Still water mirrors snow-capped peaks under silent blue sky.'
+  image: PASS | 3.16 s | prompt 432 completion 110 tokens | finish stop
+    answer   : 'A solitary tree stands in a lake before mountains under blue sky.'
+  video: PASS | 1.22 s | prompt 592 completion 74 tokens | finish stop
+    answer   : 'White cat wearing tortoise sunglasses by the ocean.'
+CHECK PASS
+  image: 438 prompt tokens: first token 0.387 s with media vs 0.076 s text-only (442 tokens) -> vision cost 0.311 s
+  video: 598 prompt tokens: first token 0.554 s with media vs 0.075 s text-only (602 tokens) -> vision cost 0.479 s
+[2026-12-26T22:05:44Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.64 9.91 12.82 before text load C=1
+  text C=1: Successful requests:                     4         
+  text C=1: Output token throughput (tok/s):         108.48    
+  text C=1: Median TTFT (ms):                        79.52     
+  text C=1: Mean TPOT (ms):                          8.94      
+  text C=1: Median TPOT (ms):                        8.94      
+[2026-12-26T22:06:04Z] load after text C=1: 15.39 10.16 12.83
+[2026-12-26T22:06:04Z] node ip-192-168-192-6.us-east-2.compute.internal load 15.39 10.16 12.83 before image + clip load C=1
+  image C=1  cold n=4/4 first-token med 0.384 s p90 0.385 s (first text 0.410 s) | decode/stream med 111.77 min 111.71 tok/s | total 96.04 tok/s | wall 10.66 s | tokens [256] | prompt tokens [437]
+  video C=1  cold n=4/4 first-token med 0.552 s p90 0.553 s (first text 0.578 s) | decode/stream med 111.73 min 111.66 tok/s | total 90.30 tok/s | wall 11.34 s | tokens [256] | prompt tokens [597]
+[2026-12-26T22:06:32Z] load after media C=1: 17.93 11.16 13.09
+[2026-12-26T22:06:32Z] node ip-192-168-192-6.us-east-2.compute.internal load 17.93 11.16 13.09 before GSM8K C=1
+GSM8K trace parallel=8: accuracy 0.970; wrong [(12, 12), (15, 29), (37, 11)]
+[2026-12-26T22:07:57Z] node ip-192-168-192-6.us-east-2.compute.internal load 20.12 13.62 13.80 before POPE subset
+POPE-SUBSET RESULT: F1=85.87 precision=94.05 recall=79.00 acc=87.00 | tp=79 fp=5 fn=21 tn=95 | unknown=0 empty=0 errors=0 | completion tokens mean=58.2 max=142 | 177 s
+[2026-12-26T22:11:18Z] vllm server C=2 parser=1 seq bucket [2] KV blocks 768 encoder cache blocks 16: pid 5960
+[2026-12-26T22:13:08Z] server C=2 ready after 110 s
+[2026-12-26T22:13:08Z] node ip-192-168-192-6.us-east-2.compute.internal load 12.85 14.36 14.18 before text load C=2
+  text C=2: Successful requests:                     8         
+  text C=2: Output token throughput (tok/s):         179.35    
+  text C=2: Median TTFT (ms):                        130.85    
+  text C=2: Mean TPOT (ms):                          10.68     
+  text C=2: Median TPOT (ms):                        10.68     
+[2026-12-26T22:13:30Z] load after text C=2: 13.66 14.35 14.18
+[2026-12-26T22:13:30Z] node ip-192-168-192-6.us-east-2.compute.internal load 13.66 14.35 14.18 before image + clip load C=2
+  image C=2  cold n=8/8 first-token med 0.573 s p90 0.758 s (first text 0.797 s) | decode/stream med 89.05 min 83.15 tok/s | total 148.37 tok/s | wall 13.80 s | tokens [256] | prompt tokens [437]
+  video C=2  cold n=8/8 first-token med 0.809 s p90 1.063 s (first text 1.099 s) | decode/stream med 87.30 min 79.85 tok/s | total 136.38 tok/s | wall 15.02 s | tokens [256] | prompt tokens [597]
+[2026-12-26T22:14:08Z] load after media C=2: 17.06 15.13 14.45
+[2026-12-26T22:14:24Z] vllm server C=4 parser=1 seq bucket [4] KV blocks 1280 encoder cache blocks 16: pid 11485
+[2026-12-26T22:16:14Z] server C=4 ready after 110 s
+[2026-12-26T22:16:14Z] node ip-192-168-192-6.us-east-2.compute.internal load 14.34 14.30 14.18 before text load C=4
+  text C=4: Successful requests:                     16        
+  text C=4: Output token throughput (tok/s):         312.76    
+  text C=4: Median TTFT (ms):                        206.54    
+  text C=4: Mean TPOT (ms):                          12.04     
+  text C=4: Median TPOT (ms):                        12.03     
+[2026-12-26T22:16:37Z] load after text C=4: 22.78 16.35 14.87
+[2026-12-26T22:16:37Z] node ip-192-168-192-6.us-east-2.compute.internal load 22.78 16.35 14.87 before image + clip load C=4
+  image C=4  cold n=16/16 first-token med 0.947 s p90 1.488 s (first text 1.531 s) | decode/stream med 72.76 min 62.56 tok/s | total 229.77 tok/s | wall 17.83 s | tokens [256] | prompt tokens [437]
+  video C=4  cold n=16/16 first-token med 1.322 s p90 2.065 s (first text 2.102 s) | decode/stream med 69.14 min 57.16 tok/s | total 203.85 tok/s | wall 20.09 s | tokens [256] | prompt tokens [597]
+[2026-12-26T22:17:26Z] load after media C=4: 19.43 16.45 14.98
+[2026-12-26T22:17:42Z] vllm server C=8 parser=1 seq bucket [8] KV blocks 2304 encoder cache blocks 32: pid 18681
+[2026-12-26T22:19:22Z] server C=8 ready after 100 s
+[2026-12-26T22:19:22Z] node ip-192-168-192-6.us-east-2.compute.internal load 13.89 14.96 14.57 before text load C=8
+  text C=8: Successful requests:                     32        
+  text C=8: Output token throughput (tok/s):         498.46    
+  text C=8: Median TTFT (ms):                        371.83    
+  text C=8: Mean TPOT (ms):                          14.67     
+  text C=8: Median TPOT (ms):                        14.67     
+[2026-12-26T22:19:49Z] load after text C=8: 12.89 14.59 14.46
+[2026-12-26T22:19:49Z] node ip-192-168-192-6.us-east-2.compute.internal load 12.89 14.59 14.46 before image + clip load C=8
+  image C=8  cold n=32/32 first-token med 1.687 s p90 2.956 s (first text 3.013 s) | decode/stream med 53.54 min 42.09 tok/s | total 317.39 tok/s | wall 25.81 s | tokens [256] | prompt tokens [437]
+  video C=8  cold n=32/32 first-token med 2.343 s p90 4.084 s (first text 4.138 s) | decode/stream med 48.90 min 36.52 tok/s | total 270.63 tok/s | wall 30.27 s | tokens [256] | prompt tokens [597]
+[2026-12-26T22:20:58Z] load after media C=8: 16.20 15.13 14.65
+[2026-12-26T22:20:58Z] node ip-192-168-192-6.us-east-2.compute.internal load 16.20 15.13 14.65 before GSM8K C=8
+GSM8K trace parallel=8: accuracy 0.980; wrong [(12, 12), (15, 29)]
+[2026-12-26T22:21:37Z] vllm server C=16 parser=1 seq bucket [16] KV blocks 4352 encoder cache blocks 64: pid 29232
+[2026-12-26T22:23:17Z] server C=16 ready after 100 s
+[2026-12-26T22:23:17Z] node ip-192-168-192-6.us-east-2.compute.internal load 16.05 14.96 14.62 before text load C=16
+  text C=16: Successful requests:                     64        
+  text C=16: Output token throughput (tok/s):         716.01    
+  text C=16: Median TTFT (ms):                        714.87    
+  text C=16: Mean TPOT (ms):                          19.65     
+  text C=16: Median TPOT (ms):                        19.64     
+[2026-12-26T22:23:50Z] load after text C=16: 17.63 15.39 14.78
+[2026-12-26T22:23:50Z] node ip-192-168-192-6.us-east-2.compute.internal load 17.63 15.39 14.78 before image + clip load C=16
+  image C=16 cold n=64/64 first-token med 3.217 s p90 5.613 s (first text 6.054 s) | decode/stream med 35.35 min 25.46 tok/s | total 392.91 tok/s | wall 41.70 s | tokens [256] | prompt tokens [438]
+  video C=16 cold n=64/64 first-token med 4.400 s p90 7.685 s (first text 8.251 s) | decode/stream med 31.17 min 21.27 tok/s | total 325.32 tok/s | wall 50.36 s | tokens [256] | prompt tokens [598]
+[2026-12-26T22:25:41Z] load after media C=16: 19.16 16.51 15.24
+[2026-12-26T22:25:41Z] node ip-192-168-192-6.us-east-2.compute.internal load 19.16 16.51 15.24 before GSM8K C=16
+GSM8K trace parallel=16: accuracy 0.980; wrong [(12, 12), (87, 2)]
+[2026-12-26T22:26:17Z] vllm server C=32 parser=1 seq bucket [32] KV blocks 8448 encoder cache blocks 128: pid 46467
+[2026-12-26T22:28:07Z] server C=32 ready after 110 s
+[2026-12-26T22:28:07Z] node ip-192-168-192-6.us-east-2.compute.internal load 16.89 15.87 15.14 before text load C=32
+  text C=32: Successful requests:                     128       
+  text C=32: Output token throughput (tok/s):         916.88    
+  text C=32: Median TTFT (ms):                        1546.17   
+  text C=32: Mean TPOT (ms):                          28.98     
+  text C=32: Median TPOT (ms):                        29.00     
+[2026-12-26T22:28:54Z] load after text C=32: 29.36 18.75 16.12
+[2026-12-26T22:28:54Z] node ip-192-168-192-6.us-east-2.compute.internal load 29.36 18.75 16.12 before image + clip load C=32
+  image C=32 cold n=128/128 first-token med 6.370 s p90 11.122 s (first text 12.354 s) | decode/stream med 21.36 min 14.28 tok/s | total 447.65 tok/s | wall 73.20 s | tokens [256] | prompt tokens [438]
+  video C=32 cold n=128/128 first-token med 8.595 s p90 15.022 s (first text 16.651 s) | decode/stream med 18.31 min 11.64 tok/s | total 363.70 tok/s | wall 90.10 s | tokens [256] | prompt tokens [598]
+[2026-12-26T22:32:06Z] load after media C=32: 20.00 18.49 16.47
+[2026-12-26T22:32:06Z] node ip-192-168-192-6.us-east-2.compute.internal load 20.00 18.49 16.47 before GSM8K C=32
+GSM8K trace parallel=32: accuracy 0.990; wrong [(12, 12)]
+[2026-12-26T22:32:38Z] vllm server C=1 parser=0 seq bucket [1] KV blocks 512 encoder cache blocks 16: pid 77068
+[2026-12-26T22:34:29Z] server C=1 ready after 111 s
+[2026-12-26T22:34:29Z] node ip-192-168-192-6.us-east-2.compute.internal load 13.77 16.19 15.88 before gate
+GATE image: prompt_tokens=432 completion=110 3.19s repeat_identical=True match=False prefix=149/433 ref_prompt_tokens=432
+GATE video: prompt_tokens=592 completion=74 1.23s repeat_identical=True match=False prefix=100/350 ref_prompt_tokens=592
+GATE text: prompt_tokens=40 completion=87 0.85s repeat_identical=True match=False prefix=383/390 ref_prompt_tokens=40
+GATE DIFF
+[2026-12-26T22:34:52Z] DONE vllm

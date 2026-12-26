@@ -1,0 +1,92 @@
+PROVENANCE repo: blog-image-video 5fc5508c7329fcb1e9f0ac4d4d89846b0d6af12e — gsm8k_trace.py: GSM8K answers with top-5 logprobs, compare two runs (first diverging token, gap); PO
+PROVENANCE sglang-neuron: muse-glimmer-vision fb5c50b18a9de65f4d8f36da40c93df10ef3113c — Merge remote-tracking branch 'fork/vision' into muse-merge-vision
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[notice] A new release of pip is available: 26.2.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[notice] To update, run: pip install --upgrade pip
+PROVENANCE pip: {'sglang': '0.5.24.dev413+g43881a7', 'sglang-neuron': '0.1.0', 'torch': '2.14.0', 'torch-neuronx': '2.14.3.0.1+b1b6c66', 'neuronx-cc': '2.28.7631.0+8f7b0cf5', 'transformers': '5.19.0'} plugin at /tmp/sglang-neuron/sglang_neuron
+PROVENANCE env: MUSE_GLIMMER_HS_OPROJ=1
+PROVENANCE env: MUSE_GLIMMER_IMAGE_SHAPES=644x476
+PROVENANCE env: MUSE_GLIMMER_LM_HEAD_IN_OUT=1
+PROVENANCE env: MUSE_GLIMMER_MLP_KERN=1
+PROVENANCE env: MUSE_GLIMMER_MLP_SPLIT=1
+PROVENANCE env: MUSE_GLIMMER_NEURON_MODEL_TYPE=transformer
+PROVENANCE env: MUSE_GLIMMER_NORM_ADD=1
+PROVENANCE env: MUSE_GLIMMER_NORM_ATTN=1
+PROVENANCE env: MUSE_GLIMMER_PREFILL_BUCKETS=128,512
+PROVENANCE env: MUSE_GLIMMER_TKG_ATTN=1
+PROVENANCE env: MUSE_GLIMMER_TKG_FUSED_NORM=1
+PROVENANCE env: MUSE_GLIMMER_TKG_HEADSPLIT=1
+PROVENANCE env: MUSE_GLIMMER_TKG_SB_OUT=1
+PROVENANCE env: MUSE_GLIMMER_VISION_TP=1
+PROVENANCE env: SGLANG_NEURON_DECODE_CONTEXTS=256,512
+compile cache /cache/mg-muse/cc/3b1cbe5687df: 57 NEFFs
+[2026-12-26T04:54:13Z] sglang server C=1 parser=1 decode graphs [1] KV pool 16384 tokens: pid 211
+[2026-12-26T05:03:14Z] server C=1 ready after 541 s
+[2026-12-26T05:09:40Z] node ip-192-168-192-6.us-east-2.compute.internal load 78.75 173.19 199.94 before POPE subset
+POPE-SUBSET RESULT: F1=86.49 precision=94.12 recall=80.00 acc=87.50 | tp=80 fp=5 fn=20 tn=95 | unknown=0 empty=0 errors=0 | completion tokens mean=58.4 max=157 | 225 s
+[2026-12-26T05:18:23Z] node ip-192-168-192-6.us-east-2.compute.internal load 79.42 171.44 198.63 before GSM8K trace, 1 in flight
+Traceback (most recent call last):
+  File "/tmp/repo/scripts/gsm8k_trace.py", line 82, in <module>
+    rows = list(ex.map(ask, range(args.num_questions)))
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 645, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 312, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/tmp/repo/scripts/gsm8k_trace.py", line 74, in ask
+    with urllib.request.urlopen(req, timeout=3600) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/urllib/request.py", line 493, in open
+    response = meth(req, response)
+  File "/usr/local/lib/python3.14/urllib/request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/local/lib/python3.14/urllib/request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.14/urllib/request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+[2026-12-26T05:18:43Z] sglang server C=8 parser=1 decode graphs [1 4 8] KV pool 16384 tokens: pid 6895
+[2026-12-26T05:33:06Z] server C=8 ready after 863 s
+[2026-12-26T05:35:51Z] node ip-192-168-192-6.us-east-2.compute.internal load 78.36 175.16 202.78 before GSM8K trace, 8 in flight
+GSM8K trace parallel=1: accuracy 0.980; wrong [(12, 12), (45, 44)]
+GSM8K trace parallel=8: accuracy 0.970; wrong [(12, 12), (45, 44), (78, 0)]
+q5: gold 64 | parallel 1: 64 | parallel 8: 64 | first different character 144: ...' price for the other 8 glasses.\nThe 8 glasses at full price ' then 'cost 8*5=$<<8*5=40>>40\nThe 8 g' vs 'will cost 8*5=$<<8*5=40>>40\nTh'
+  tail A: '5=40>>40\nThe 8 glasses at 60% of the price cost 8*5*0.6=$<<8*5*0.6=24>>24\nSo he will pay 40+24=$<<40+24=64>>64\n#### 64\n\n'
+  tail B: '>40\nThe 8 glasses at 60% of the price will cost 8*5*0.6=$<<8*5*0.6=24>>24\nSo he will pay 40+24=$<<40+24=64>>64\n#### 64\n\n'
+q7: gold 160 | parallel 1: 160 | parallel 8: 160 | first different character 324: ...'he total time is 40+20=<<40+20=60>>60 minutes.\nThe download ' then 'has to restart from the beginn' vs 'is restarted from the beginnin'
+  tail A: 'nutes.\nThe download has to restart from the beginning, so the total time is 60+100=<<60+100=160>>160 minutes.\n#### 160\n\n'
+  tail B: 'minutes.\nThe download is restarted from the beginning, so the total time is 60+100=<<60+100=160>>160 minutes.\n#### 160\n\n'
+q13: gold 18 | parallel 1: 18 | parallel 8: 18 | first different character 480: ...' 1.\nWe know that the number of vacuum cleaners left is 5.\nSo' then ' x/3 - 1 = 5.\nx/3 = 6.\nx = 18.' vs ', x/3 - 1 = 5.\nx/3 = 6.\nx = 18'
+  tail A: '(2x/3 - 2)/2 = x/3 - 1.\nWe know that the number of vacuum cleaners left is 5.\nSo x/3 - 1 = 5.\nx/3 = 6.\nx = 18.\n#### 18\n\n'
+  tail B: '2x/3 - 2)/2 = x/3 - 1.\nWe know that the number of vacuum cleaners left is 5.\nSo, x/3 - 1 = 5.\nx/3 = 6.\nx = 18.\n#### 18\n\n'
+q41: gold 200 | parallel 1: 200 | parallel 8: 200 | first different character 10: ...' If Polly ' then 'is holding the gemstone, she c' vs 'holds the gemstone, she can th'
+  tail A: "000=200>>200 feet outside of the reach of the dragon's flames and still hit the dragon with the gold javelin.\n#### 200\n\n"
+  tail B: "000=200>>200 feet outside of the reach of the dragon's flames and still hit the dragon with the gold javelin.\n#### 200\n\n"
+q44: gold 20 | parallel 1: 20 | parallel 8: 20 | first different character 200: ...'nd wicks is 2*10=$<<2*10=20>>20.\nHe sells each candle for $2' then '.00, so he makes 20*2=$<<20*2=' vs ', so he makes 20*2=$<<20*2=40>'
+  tail A: '>20.\nHe sells each candle for $2.00, so he makes 20*2=$<<20*2=40>>40.\nHis net profit is 40-20=$<<40-20=20>>20.\n#### 20\n\n'
+  tail B: '20>>20.\nHe sells each candle for $2, so he makes 20*2=$<<20*2=40>>40.\nHis net profit is 40-20=$<<40-20=20>>20.\n#### 20\n\n'
+q68: gold 36 | parallel 1: 36 | parallel 8: 36 | first different character 36: ...' There are 60*2=<<60*2=120>>120 boys' then '.\nThere are 120+60=<<120+60=18' vs '\nThere are 120+60=<<120+60=180'
+  tail A: '*2=<<60*2=120>>120 boys.\nThere are 120+60=<<120+60=180>>180 students.\nThere are 180/5=<<180/5=36>>36 teachers.\n#### 36\n\n'
+  tail B: ' 60*2=<<60*2=120>>120 boys\nThere are 120+60=<<120+60=180>>180 students\nThere are 180/5=<<180/5=36>>36 teachers\n#### 36\n\n'
+q78: gold 6 | parallel 1: 6 | parallel 8: 0 | first different character 44: ...' If he buys 18 flowers in packages of 3, he ' then 'needs 18/3=<<18/3=6>>6 package' vs 'will need 18/3=<<18/3=6>>6 pac'
+  tail A: ' packages.\n9 packages cost 9*1=$<<9*1=9>>9\nHe saves 15-9=$<<15-9=6>>6 by buying 18 flowers at the better price.\n#### 6\n\n'
+  tail B: '$<<9*1=9.00>>9.00\nHe will save 15.00-9.00=$<<15.00-9.00=6.00>>6.00 by buying 18 flowers at the better price.\n#### 6.00\n\n'
+[2026-12-26T05:38:43Z] DONE sglang POPE
