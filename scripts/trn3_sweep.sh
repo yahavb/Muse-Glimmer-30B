@@ -166,7 +166,12 @@ if [ "$STACK" = score ]; then
 fi
 
 if [ "${ONLY_POPE:-0}" = 1 ]; then  # POPE alone, on the one-row server with the reasoning parser
-  serve 1 1 "$RUN/server_pope.log" && { pope; stop; }
+  serve 1 1 "$RUN/server_pope.log" && { pope; waitload "GSM8K trace, 1 in flight"
+    python3 "$SCRIPTS/gsm8k_trace.py" --url $URL --parallel 1 --data /cache/gsm8k_test.jsonl --out "$RUN/gsm8k_trace_p1.json"; stop; }
+  # the same 100 questions with 8 in flight on the 8-user server, to compare each answer with the one-request run
+  serve 8 1 "$RUN/server_trace8.log" && { waitload "GSM8K trace, 8 in flight"
+    python3 "$SCRIPTS/gsm8k_trace.py" --url $URL --parallel 8 --data /cache/gsm8k_test.jsonl --out "$RUN/gsm8k_trace_p8.json"; stop; }
+  python3 "$SCRIPTS/gsm8k_trace.py" --compare "$RUN/gsm8k_trace_p1.json" "$RUN/gsm8k_trace_p8.json" | tee "$RUN/gsm8k_trace_compare.txt"
   log "DONE $STACK POPE"
   exit 0
 fi
