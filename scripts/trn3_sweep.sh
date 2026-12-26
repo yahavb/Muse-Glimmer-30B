@@ -115,13 +115,13 @@ media_load() {  # $1 C
   log "load after media C=$c: $(cut -d' ' -f1-3 /proc/loadavg)"
 }
 
-gsm8k() {  # $1 C
+gsm8k() {  # $1 C; gsm8k_trace.py: the gsm8k_openai.py prompts and last-integer rule, with each answer's text kept
   local c=$1 par=$1
   [ "$c" = 1 ] && par=8
   waitload "GSM8K C=$c"
-  python3 "$SCRIPTS/gsm8k_openai.py" --url $URL --model Muse-Glimmer-30B --num-questions 100 --parallel $par \
-    --data /cache/gsm8k_test.jsonl --label "$STACK-c$c" > "$RUN/gsm8k_c$c.txt" 2>&1 || log "GSM8K C=$c FAILED"
-  tail -3 "$RUN/gsm8k_c$c.txt"
+  python3 "$SCRIPTS/gsm8k_trace.py" --url $URL --parallel $par --no-serial --data /cache/gsm8k_test.jsonl \
+    --out "$RUN/gsm8k_c$c.json" > "$RUN/gsm8k_c$c.txt" 2>&1 || log "GSM8K C=$c FAILED"
+  tail -1 "$RUN/gsm8k_c$c.txt"
 }
 
 one_row_extras() {

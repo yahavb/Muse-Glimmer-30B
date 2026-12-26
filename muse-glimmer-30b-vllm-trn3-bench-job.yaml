@@ -95,7 +95,7 @@ spec:
             - {name: HF_HOME, value: "/cache/hf_cache"}
             - {name: VLLM_CACHE_ROOT, value: "/cache/vllm_cache"}
             - {name: NKI_COMPILE_CACHE_URL, value: "/cache/nki_cache"}
-            - {name: RUN_DIR, value: "/cache/mg-blog/vllm"}
+            - {name: RUN_DIR, value: "/cache/mg-blog2/vllm"}
             - name: NODE_NAME
               valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
             - {name: REPO_URL, value: "https://github.com/yahavb/Muse-Glimmer-30B.git"}

@@ -1,10 +1,10 @@
 # Muse-Glimmer-30B on SGLang + sglang-neuron, trn3, TP=16 on 4 devices (l-lnc2, LNC2): text, image and video, the
 # blog's measurements (docs/BLOG.md), one server per user count C built for C. The plugin is pinned: fork
-# yahavb/sglang-neuron branch muse-glimmer-vision, commit fb5c50b (PR sgl-project/sglang-neuron#46), installed over the
+# yahavb/sglang-neuron branch muse-glimmer-vision, commit 6bbd0ef (PR sgl-project/sglang-neuron#46), installed over the
 # image's copy (editable, no deps); the flags are the recipe's (docs/model-recipes/muse-glimmer.md). The vLLM job
 # (muse-glimmer-30b-vllm-trn3-bench-job.yaml) runs the same driver on the same node.
 # Flow: matmul health check -> clone this repo + the plugin -> install -> scripts/trn3_sweep.sh sglang
-# (results in /opt/muse-glimmer-30b/mg-blog/sglang on the node, results/trn3-text-image-video in this repo).
+# (results in /opt/muse-glimmer-30b/mg-blog2/sglang on the node, results/trn3-text-image-video in this repo).
 #
 #   K="kubectl --context yahavb-Isengard@KEEP-trn3-dev1.us-east-2.eksctl.io"
 #   $K apply -f muse-glimmer-30b-sglang-trn3-bench-job.yaml; $K logs -f job/mg-blog-sglang
@@ -75,20 +75,21 @@ spec:
             - {name: NEURON_SKIP_EFA_AFFINITY, value: "1"}
             - {name: NEURON_LOGICAL_NC_CONFIG, value: "2"}
             - {name: HF_HOME, value: "/cache/hf_cache"}
-            - {name: RUN_DIR, value: "/cache/mg-blog/sglang"}
+            - {name: RUN_DIR, value: "/cache/mg-blog2/sglang"}
             - name: NODE_NAME
               valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
             - {name: REPO_URL, value: "https://github.com/yahavb/Muse-Glimmer-30B.git"}
             - {name: BRANCH, value: "blog-image-video"}
             - {name: PLUGIN_REPO, value: "https://github.com/yahavb/sglang-neuron.git"}
             - {name: PLUGIN_BRANCH, value: "muse-glimmer-vision"}
-            - {name: PLUGIN_REF, value: "fb5c50b"}
+            - {name: PLUGIN_REF, value: "6bbd0ef"}
             # the pinned flag set (docs/model-recipes/muse-glimmer.md on muse-glimmer-vision-docs-backup)
             - {name: MUSE_GLIMMER_TKG_ATTN, value: "1"}
             - {name: MUSE_GLIMMER_NEURON_MODEL_TYPE, value: "transformer"}
             - {name: MUSE_GLIMMER_IMAGE_SHAPES, value: "644x476"}
             - {name: MUSE_GLIMMER_VISION_TP, value: "1"}
-            - {name: MUSE_GLIMMER_PREFILL_BUCKETS, value: "128,512"}
+            - {name: MUSE_GLIMMER_PREFILL_BUCKETS, value: "128,256,384,512,640,768,896"}
+            - {name: MUSE_GLIMMER_PREFILL_FRESH, value: "2"}
             - {name: MUSE_GLIMMER_LM_HEAD_IN_OUT, value: "1"}
             - {name: MUSE_GLIMMER_TKG_FUSED_NORM, value: "1"}
             - {name: MUSE_GLIMMER_TKG_SB_OUT, value: "1"}

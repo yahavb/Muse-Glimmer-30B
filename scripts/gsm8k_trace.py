@@ -24,6 +24,7 @@ p.add_argument("--data", default="/tmp/gsm8k_test.jsonl")
 p.add_argument("--out", default="")
 p.add_argument("--compare", nargs=2, default=None)
 p.add_argument("--questions", default="")
+p.add_argument("--no-serial", action="store_true", help="skip the one-at-a-time run before a parallel one")
 args = p.parse_args()
 
 
@@ -78,6 +79,6 @@ def run(par, out):
     json.dump({"parallel": par, "rows": rows}, open(out, "w"))
 
 
-if args.parallel > 1:
+if args.parallel > 1 and not args.no_serial:
     run(1, re.sub(r"p%d(\.json)$" % args.parallel, r"p1\1", args.out))
 run(args.parallel, args.out)
