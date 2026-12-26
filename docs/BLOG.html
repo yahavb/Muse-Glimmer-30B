@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.13" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Muse-Glimmer-30B on trn3: SGLang against vLLM</title>
+  <style>
+
+html {
+color: #1a1a1a;
+color: light-dark(#1a1a1a, #fdfdfd);
+background-color: #fdfdfd;
+background-color: light-dark(#fdfdfd, #1a1a1a);
+color-scheme: light dark;
+}
+body {
+margin: 0 auto;
+max-width: 36em;
+padding-left: 50px;
+padding-right: 50px;
+padding-top: 50px;
+padding-bottom: 50px;
+hyphens: auto;
+overflow-wrap: break-word;
+text-rendering: optimizeLegibility;
+font-kerning: normal;
+}
+@media (max-width: 600px) {
+body {
+font-size: 0.9em;
+padding: 12px;
+}
+h1 {
+font-size: 1.8em;
+}
+}
+@media print {
+html {
+color-scheme: light only;
+}
+html, body, pre, code {
+background-color: transparent;
+}
+body, a, a:visited, blockquote {
+color: black;
+}
+pre, code {
+padding: 0;
+}
+p, h2, h3 {
+orphans: 3;
+widows: 3;
+}
+h2, h3, h4 {
+page-break-after: avoid;
+}
+}
+p {
+margin: 1em 0;
+}
+a, a:visited {
+color: inherit;
+}
+img {
+max-width: 100%;
+}
+svg {
+height: auto;
+max-width: 100%;
+}
+h1, h2, h3, h4, h5, h6 {
+margin-top: 1.4em;
+}
+h5, h6 {
+font-size: 1em;
+font-style: italic;
+}
+h6 {
+font-weight: normal;
+}
+ol, ul {
+padding-left: 1.7em;
+margin-top: 1em;
+}
+li > ol, li > ul {
+margin-top: 0;
+}
+blockquote {
+margin: 1em 0 1em 1.7em;
+padding-left: 1em;
+border-left: 2px solid;
+border-color: #e6e6e6;
+border-color: light-dark(#e6e6e6, #4c4c4c);
+color: #606060;
+color: light-dark(#606060, #b6b6b6);
+}
+code {
+white-space: pre-wrap;
+font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+font-size: 85%;
+margin: 0;
+hyphens: manual;
+}
+pre {
+margin: 1em 0;
+overflow: auto;
+}
+pre code {
+padding: 0;
+overflow: visible;
+overflow-wrap: normal;
+}
+.sourceCode {
+background-color: transparent;
+overflow: visible;
+}
+hr {
+border: none;
+border-top: 1px solid currentColor;
+height: 1px;
+margin: 1em 0;
+}
+table {
+margin: 1em 0;
+border-collapse: collapse;
+width: 100%;
+overflow-x: auto;
+display: block;
+font-variant-numeric: lining-nums tabular-nums;
+}
+table caption {
+margin-bottom: 0.75em;
+}
+tbody {
+margin-top: 0.5em;
+border-top: 1px solid currentColor;
+border-bottom: 1px solid currentColor;
+}
+th {
+border-top: 1px solid currentColor;
+padding: 0.25em 0.5em 0.25em 0.5em;
+}
+td {
+padding: 0.125em 0.5em 0.25em 0.5em;
+}
+header {
+margin-bottom: 4em;
+text-align: center;
+}
+#TOC li {
+list-style: none;
+}
+#TOC ul {
+padding-left: 1.3em;
+}
+#TOC > ul {
+padding-left: 0;
+}
+#TOC a:not(:hover) {
+text-decoration: none;
+}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Muse-Glimmer-30B on trn3: SGLang against vLLM</h1>
+</header>
+<h1 id="serving-muse-glimmer-30b-on-aws-trainium-with-native-pytorch-and-sglang">Serving
+Muse-Glimmer-30B on AWS Trainium with Native PyTorch and SGLang</h1>
+<h2 id="tldr">TL;DR</h2>
+<p>Muse-Glimmer-30B serves text, image and video on Trainium through
+both major open serving stacks, each with its native Neuron plugin. On
+trn3 (TP=16 on 4 devices), with one sglang-neuron build for all three
+inputs, SGLang decodes 38-43% faster than vLLM for one request:</p>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2ODAiIGhlaWdodD0iMzcwIiB2aWV3Qm94PSIwIDAgNjgwIDM3MCIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVjb2RlIHRva2VucyBwZXIgc2Vjb25kLCBvbmUgcmVxdWVzdCwgdHJuMyBUUD0xNi4gdGV4dDogdkxMTSAxMTIuODUsIFNHTGFuZyAxNjEuNjkgKCs0MyUpOyBpbWFnZTogdkxMTSAxMTEuNzcsIFNHTGFuZyAxNTQuMzcgKCszOCUpOyAxMi1mcmFtZSBjbGlwOiB2TExNIDExMS43MywgU0dMYW5nIDE1My42NSAoKzM4JSkiPgo8cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjM3MCIgZmlsbD0iI2ZjZmNmYiIvPgo8dGV4dCB4PSI2NC4wIiB5PSIyNC4wIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIj5TR0xhbmcgZGVjb2RlcyAzOC00MyUgZmFzdGVyIHRoYW4gdkxMTSwgdGV4dCwgaW1hZ2UgYW5kIHZpZGVvPC90ZXh0Pgo8dGV4dCB4PSI2NC4wIiB5PSI0Mi4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTI1MTRlIj5NdXNlLUdsaW1tZXItMzBCIG9uIHRybjMsIFRQPTE2ICg0IGRldmljZXMpLCB0b2tlbnMgcGVyIHNlY29uZCwgb25lIHJlcXVlc3QsIDI1Ni10b2tlbiBhbnN3ZXI8L3RleHQ+CjxsaW5lIHgxPSI2NCIgeDI9IjY1NiIgeTE9IjMyNC4wIiB5Mj0iMzI0LjAiIHN0cm9rZT0iI2UxZTBkOSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjU2LjAiIHk9IjMyOC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj4wPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIyOTIuMiIgeTI9IjI5Mi4yIiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1Ni4wIiB5PSIyOTYuMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MjU8L3RleHQ+CjxsaW5lIHgxPSI2NCIgeDI9IjY1NiIgeTE9IjI2MC41IiB5Mj0iMjYwLjUiIHN0cm9rZT0iI2UxZTBkOSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjU2LjAiIHk9IjI2NC41IiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj41MDwvdGV4dD4KPGxpbmUgeDE9IjY0IiB4Mj0iNjU2IiB5MT0iMjI4LjgiIHkyPSIyMjguOCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iNTYuMCIgeT0iMjMyLjgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjc1PC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIxOTcuMCIgeTI9IjE5Ny4wIiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1Ni4wIiB5PSIyMDEuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MTAwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIxNjUuMiIgeTI9IjE2NS4yIiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1Ni4wIiB5PSIxNjkuMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MTI1PC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIxMzMuNSIgeTI9IjEzMy41IiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1Ni4wIiB5PSIxMzcuNSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MTUwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIxMDEuOCIgeTI9IjEwMS44IiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1Ni4wIiB5PSIxMDUuOCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MTc1PC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSI3MC4wIiB5Mj0iNzAuMCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iNTYuMCIgeT0iNzQuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MjAwPC90ZXh0Pgo8cmVjdCB4PSI2NCIgeT0iNTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMyYTc4ZDYiLz48dGV4dCB4PSI3OS4wIiB5PSI2My4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIj52TExNPC90ZXh0Pgo8cmVjdCB4PSIxNTQiIHk9IjU0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiBmaWxsPSIjZWI2ODM0Ii8+PHRleHQgeD0iMTY5LjAiIHk9IjYzLjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwYjBiMGIiPlNHTGFuZzwvdGV4dD4KPHBhdGggZD0iTTg4LjcsMzI0IFYxODQuNyBRODguNywxODAuNyA5Mi43LDE4MC43IEgxNTYuNyBRMTYwLjcsMTgwLjcgMTYwLjcsMTg0LjcgVjMyNCBaIiBmaWxsPSIjMmE3OGQ2Ij48dGl0bGU+dkxMTSwgdGV4dDogMTEyLjg1IHRvay9zPC90aXRsZT48L3BhdGg+Cjx0ZXh0IHg9IjEyNC43IiB5PSIxNzQuNyIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTEyLjg8L3RleHQ+CjxwYXRoIGQ9Ik0xNjQuNywzMjQgVjEyMi43IFExNjQuNywxMTguNyAxNjguNywxMTguNyBIMjMyLjcgUTIzNi43LDExOC43IDIzNi43LDEyMi43IFYzMjQgWiIgZmlsbD0iI2ViNjgzNCI+PHRpdGxlPlNHTGFuZywgdGV4dDogMTYxLjY5IHRvay9zPC90aXRsZT48L3BhdGg+Cjx0ZXh0IHg9IjIwMC43IiB5PSIxMTIuNyIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTYxLjc8L3RleHQ+Cjx0ZXh0IHg9IjIwMC43IiB5PSI5Ni43IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4rNDMlPC90ZXh0Pgo8dGV4dCB4PSIxNjIuNyIgeT0iMzQ0LjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1MjUxNGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnRleHQ8L3RleHQ+CjxwYXRoIGQ9Ik0yODYuMCwzMjQgVjE4Ni4xIFEyODYuMCwxODIuMSAyOTAuMCwxODIuMSBIMzU0LjAgUTM1OC4wLDE4Mi4xIDM1OC4wLDE4Ni4xIFYzMjQgWiIgZmlsbD0iIzJhNzhkNiI+PHRpdGxlPnZMTE0sIGltYWdlOiAxMTEuNzcgdG9rL3M8L3RpdGxlPjwvcGF0aD4KPHRleHQgeD0iMzIyLjAiIHk9IjE3Ni4xIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMTEuODwvdGV4dD4KPHBhdGggZD0iTTM2Mi4wLDMyNCBWMTMyLjAgUTM2Mi4wLDEyOC4wIDM2Ni4wLDEyOC4wIEg0MzAuMCBRNDM0LjAsMTI4LjAgNDM0LjAsMTMyLjAgVjMyNCBaIiBmaWxsPSIjZWI2ODM0Ij48dGl0bGU+U0dMYW5nLCBpbWFnZTogMTU0LjM3IHRvay9zPC90aXRsZT48L3BhdGg+Cjx0ZXh0IHg9IjM5OC4wIiB5PSIxMjIuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTU0LjQ8L3RleHQ+Cjx0ZXh0IHg9IjM5OC4wIiB5PSIxMDYuMCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KzM4JTwvdGV4dD4KPHRleHQgeD0iMzYwLjAiIHk9IjM0NC4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5pbWFnZTwvdGV4dD4KPHBhdGggZD0iTTQ4My4zLDMyNCBWMTg2LjEgUTQ4My4zLDE4Mi4xIDQ4Ny4zLDE4Mi4xIEg1NTEuMyBRNTU1LjMsMTgyLjEgNTU1LjMsMTg2LjEgVjMyNCBaIiBmaWxsPSIjMmE3OGQ2Ij48dGl0bGU+dkxMTSwgMTItZnJhbWUgY2xpcDogMTExLjczIHRvay9zPC90aXRsZT48L3BhdGg+Cjx0ZXh0IHg9IjUxOS4zIiB5PSIxNzYuMSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTExLjc8L3RleHQ+CjxwYXRoIGQ9Ik01NTkuMywzMjQgVjEzMi45IFE1NTkuMywxMjguOSA1NjMuMywxMjguOSBINjI3LjMgUTYzMS4zLDEyOC45IDYzMS4zLDEzMi45IFYzMjQgWiIgZmlsbD0iI2ViNjgzNCI+PHRpdGxlPlNHTGFuZywgMTItZnJhbWUgY2xpcDogMTUzLjY1IHRvay9zPC90aXRsZT48L3BhdGg+Cjx0ZXh0IHg9IjU5NS4zIiB5PSIxMjIuOSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTUzLjY8L3RleHQ+Cjx0ZXh0IHg9IjU5NS4zIiB5PSIxMDYuOSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KzM4JTwvdGV4dD4KPHRleHQgeD0iNTU3LjMiIHk9IjM0NC4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMi1mcmFtZSBjbGlwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIzMjQiIHkyPSIzMjQiIHN0cm9rZT0iIzg5ODc4MSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPg==" alt="SGLang decodes 38-43% faster than vLLM on trn3, for text, an image and a 12-frame clip" />
+<figcaption aria-hidden="true">SGLang decodes 38-43% faster than vLLM on
+trn3, for text, an image and a 12-frame clip</figcaption>
+</figure>
+<p>SGLang reaches the first token sooner at every load, 1 to 32 users
+(64 against 80 ms for one user, 906 against 1,546 ms for 32), and it
+runs the vision tower 4-5 times faster (an image in 0.058 s against
+0.311 s, the clip in 0.113 s against 0.479 s). It is ahead on POPE (F1
+86.49 against 85.87), and GSM8K is a tie within noise (0.97-0.98 against
+0.97-0.99, at most 2 of 100 questions apart).</p>
+<details>
+<summary>
+All numbers
+</summary>
+<p>trn3 rows: one node (192-6), both stacks, the same clients and inputs
+(<a href="../results/trn3-text-image-video/README.md">results</a>). vLLM
+is vllm-neuron <code>muse-tkg-attn</code> fa94e71 on the vLLM 0.32 image
+(SDK 2.34), one run of the sweep (<a href="../results/trn3-text-image-video/raw/mg-blog-vllm.log">log</a>).
+SGLang is sglang-neuron on the <code>muse-glimmer-vision</code> branch
+(PR sgl-project/sglang-neuron#46; SDK 2.33 image) at two commits. The
+full sweep ran at fb5c50b (<a href="../results/trn3-text-image-video/raw/mg-blog-sglang.log">log</a>).
+The rows marked 6bbd0ef come from that commit, which adds the prefill
+fix (section 5), and from its <a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>.
+6bbd0ef did not change decode (160.2 / 154.6 / 153.8 tok/s for text /
+image / clip at one user).</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Hardware</th>
+<th>Input</th>
+<th>Vision time</th>
+<th>Time to first token</th>
+<th>Decode</th>
+<th>256-token answer</th>
+<th>Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM + vllm-neuron</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>text</td>
+<td>-</td>
+<td>0.102 s</td>
+<td>112.85 tok/s</td>
+<td>2.36 s</td>
+<td>GSM8K 0.97</td>
+</tr>
+<tr>
+<td><strong>SGLang</strong> fb5c50b</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>text</td>
+<td>-</td>
+<td><strong>0.058 s</strong></td>
+<td><strong>161.69 tok/s</strong></td>
+<td><strong>1.63 s</strong></td>
+<td>GSM8K 0.98</td>
+</tr>
+<tr>
+<td>vLLM + vllm-neuron</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>text, random 512 tokens</td>
+<td>-</td>
+<td>80 ms</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>SGLang</strong> 6bbd0ef</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>text, random 512 tokens</td>
+<td>-</td>
+<td><strong>64 ms</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>vLLM + vllm-neuron</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>image</td>
+<td>0.311 s</td>
+<td>0.384 s</td>
+<td>111.77 tok/s</td>
+<td>2.67 s</td>
+<td>POPE F1 85.87</td>
+</tr>
+<tr>
+<td><strong>SGLang</strong> fb5c50b</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>image</td>
+<td><strong>0.058 s</strong></td>
+<td><strong>0.144 s</strong></td>
+<td><strong>154.37 tok/s</strong></td>
+<td><strong>1.80 s</strong></td>
+<td>POPE F1 <strong>86.49</strong></td>
+</tr>
+<tr>
+<td>vLLM + vllm-neuron</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>12-frame clip</td>
+<td>0.479 s</td>
+<td>0.552 s</td>
+<td>111.73 tok/s</td>
+<td>2.84 s</td>
+<td>answer check pass</td>
+</tr>
+<tr>
+<td><strong>SGLang</strong> fb5c50b</td>
+<td>trn3, TP=16 on 4 devices</td>
+<td>12-frame clip</td>
+<td><strong>0.113 s</strong></td>
+<td><strong>0.262 s</strong></td>
+<td><strong>153.65 tok/s</strong></td>
+<td><strong>1.92 s</strong></td>
+<td>answer check pass</td>
+</tr>
+<tr>
+<td>vLLM + vllm-neuron</td>
+<td>trn2, TP=8 on 2 devices</td>
+<td>text</td>
+<td>-</td>
+<td><strong>0.186 s</strong></td>
+<td>66.30 tok/s</td>
+<td>4.03 s</td>
+<td>GSM8K 0.95</td>
+</tr>
+<tr>
+<td><strong>SGLang + sglang-neuron</strong></td>
+<td>trn2, TP=8 on 2 devices</td>
+<td>text</td>
+<td>-</td>
+<td>0.212 s</td>
+<td><strong>70.75 tok/s</strong></td>
+<td><strong>3.82 s</strong></td>
+<td>GSM8K <strong>0.99</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The trn2 rows are the earlier text-only builds (<a href="../results/sglang-text-trn2/README.md">results</a>; SDK 2.33,
+sglang-neuron <code>muse-glimmer-text</code> with the decode attention
+kernel). Image and clip rows: one 352x208 JPEG or a 12-frame 16 fps
+352x208 mp4 per request, the question lbw-web’s describe call sends, 256
+tokens; vision time is the first token with the media minus the first
+token of a text prompt of the same length. The text row is
+<code>sglang_text_client.py</code> (the blog’s prompt, median of 3 warm
+runs); the random-512 row is the one-user cell of the load table. Both
+stacks give the same answers: “A solitary tree stands in a lake before
+mountains under blue sky.” and “White cat wearing tortoise sunglasses by
+the ocean.”</p>
+</details>
+<ul>
+<li><strong>One model port per stack, all three inputs.</strong> The
+same plain-PyTorch Muse-Glimmer decoder runs in both, each joining as
+its framework’s own plugin package, with vLLM and SGLang themselves
+unmodified. On SGLang the vision tower is a set of compiled graphs of
+its own, one per fixed input shape, split over the 16 ranks.</li>
+<li><strong>One fix, both stacks.</strong> Our first port read the paged
+KV cache with an indexed gather that is slow on Trainium. A one-hot
+matmul in its place made decode 4.8× faster on vLLM and 7.1× faster on
+SGLang, with the same accuracy.</li>
+<li><strong>One kernel, 56% more on SGLang.</strong> The same decoder
+code ran 25% slower on SGLang than on vLLM. A device profile found that
+its K/V write copied each layer’s 2 MB cache slice to store one token.
+Moving the decode attention to nkilib’s <code>attention_block_tkg</code>
+kernel, which writes one slot in place, took SGLang from 44.64 to 69.61
+tok/s, with GSM8K at 0.99. Ported to vLLM, the same kernel took it from
+60.16 to 66.59 tok/s.</li>
+<li><strong>Then the decode step itself.</strong> On trn3 a run of
+profile-guided changes, all opt-in flags of the one build, took SGLang’s
+one-request decode from 118.83 to 161.69 tok/s (<a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>):
+the LM head stored in its matmul layout, the input norm and the output
+store inside the attention kernel, the two cores of each device
+splitting the attention by head, and the norm, residual add and the
+whole MLP of a layer in one NKI kernel (section 5).</li>
+<li><strong>Head to head, SGLang leads.</strong> On trn3, SGLang decodes
+43% faster for text (161.69 against 112.85 tok/s) and 38% faster with an
+image or a clip (154.37 and 153.65 against 111.77 and 111.73), on the
+same node.</li>
+<li><strong>Native PyTorch too.</strong> The upstream Hugging Face code
+runs on TorchNeuron with <code>torch.compile(fullgraph=True)</code>:
+15.2 tok/s on trn3 at TP=2, with text, image and video.</li>
+</ul>
+<p>Both stacks ran on the same node, with the same device claim and the
+same clients; every number links to the job or log that produced it.</p>
+<p><strong>Under load, the lead grows.</strong> With more users on one
+server, SGLang serves more tokens per second at every load we ran, for
+every input: 43% more text tokens at 32 users (1,311 against 917 tokens
+per second), 2.9 times the image tokens (1,320 against 448) and 2.8
+times the clip tokens (1,011 against 364). Each user also gets faster
+answers and an earlier first token. GSM8K is 0.97-0.98 for SGLang and
+0.97-0.99 for vLLM at 1 to 32 users, a tie within noise.</p>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2ODAiIGhlaWdodD0iNDcwIiB2aWV3Qm94PSIwIDAgNjgwIDQ3MCIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVG90YWwgb3V0cHV0IHRva2VucyBwZXIgc2Vjb25kIGFnYWluc3QgdG9rZW5zIHBlciBzZWNvbmQgcGVyIHVzZXIsIHRybjMgVFA9MTYuIFNHTGFuZyBDPTE6IDE0NSB0b3RhbCwgMTU0IHBlciB1c2VyOyBTR0xhbmcgQz0yOiAyMDAgdG90YWwsIDEwNiBwZXIgdXNlcjsgU0dMYW5nIEM9NDogMzY0IHRvdGFsLCAxMDAgcGVyIHVzZXI7IFNHTGFuZyBDPTg6IDYyOSB0b3RhbCwgOTAgcGVyIHVzZXI7IFNHTGFuZyBDPTE2OiA5MjEgdG90YWwsIDcwIHBlciB1c2VyOyBTR0xhbmcgQz0zMjogMTMxMSB0b3RhbCwgNTQgcGVyIHVzZXI7IHZMTE0gQz0xOiAxMDggdG90YWwsIDExMiBwZXIgdXNlcjsgdkxMTSBDPTI6IDE3OSB0b3RhbCwgOTQgcGVyIHVzZXI7IHZMTE0gQz00OiAzMTMgdG90YWwsIDgzIHBlciB1c2VyOyB2TExNIEM9ODogNDk4IHRvdGFsLCA2OCBwZXIgdXNlcjsgdkxMTSBDPTE2OiA3MTYgdG90YWwsIDUxIHBlciB1c2VyOyB2TExNIEM9MzI6IDkxNyB0b3RhbCwgMzQgcGVyIHVzZXIiPgo8cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjQ3MCIgZmlsbD0iI2ZjZmNmYiIvPgo8dGV4dCB4PSI3Mi4wIiB5PSIyNC4wIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIj5Nb3JlIHVzZXJzIHBlciBzZXJ2ZXI6IFNHTGFuZyBzZXJ2ZXMgbW9yZSB0b2tlbnMgYXQgZXZlcnkgbG9hZDwvdGV4dD4KPHRleHQgeD0iNzIuMCIgeT0iNDIuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzUyNTE0ZSI+TXVzZS1HbGltbWVyLTMwQiB0ZXh0IG9uIHRybjMsIFRQPTE2ICg0IGRldmljZXMpOyA1MTItdG9rZW4gcHJvbXB0LCAyNTYtdG9rZW4gYW5zd2VyOyBDID0gdXNlcnMgYXQgb25jZTwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iMzgwLjAiIHkyPSIzODAuMCIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iMzg0LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjMzNi45IiB5Mj0iMzM2LjkiIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjM0MC45IiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj4yMDA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjI5My43IiB5Mj0iMjkzLjciIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjI5Ny43IiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj40MDA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjI1MC42IiB5Mj0iMjUwLjYiIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjI1NC42IiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj42MDA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjIwNy40IiB5Mj0iMjA3LjQiIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjIxMS40IiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj44MDA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjE2NC4zIiB5Mj0iMTY0LjMiIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjE2OC4zIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj4xMDAwPC90ZXh0Pgo8bGluZSB4MT0iNzIiIHgyPSI2NTAiIHkxPSIxMjEuMSIgeTI9IjEyMS4xIiBzdHJva2U9IiNlMWUwZDkiLz48dGV4dCB4PSI2NC4wIiB5PSIxMjUuMSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MTIwMDwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iNzguMCIgeTI9Ijc4LjAiIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjgyLjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjE0MDA8L3RleHQ+Cjx0ZXh0IHg9IjcyLjAiIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4yMDwvdGV4dD4KPHRleHQgeD0iMTU0LjYiIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj40MDwvdGV4dD4KPHRleHQgeD0iMjM3LjEiIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj42MDwvdGV4dD4KPHRleHQgeD0iMzE5LjciIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj44MDwvdGV4dD4KPHRleHQgeD0iNDAyLjMiIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMDA8L3RleHQ+Cjx0ZXh0IHg9IjQ4NC45IiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTIwPC90ZXh0Pgo8dGV4dCB4PSI1NjcuNCIgeT0iMzk4LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjE0MDwvdGV4dD4KPHRleHQgeD0iNjUwLjAiIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xNjA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjM4MCIgeTI9IjM4MCIgc3Ryb2tlPSIjODk4NzgxIi8+Cjx0ZXh0IHg9IjM2MS4wIiB5PSI0MTguMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+dG9rZW5zIHBlciBzZWNvbmQgcGVyIHVzZXIgKGZyb20gbWVkaWFuIHRpbWUgcGVyIG91dHB1dCB0b2tlbik8L3RleHQ+Cjx0ZXh0IHg9IjE4LjAiIHk9IjIyOS4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiB0cmFuc2Zvcm09InJvdGF0ZSgtOTAgMTggMjI5LjApIj50b3RhbCBvdXRwdXQgdG9rZW5zIHBlciBzZWNvbmQ8L3RleHQ+Cjxwb2x5bGluZSBwb2ludHM9IjYyNC4wLDM0OC44IDQyNi40LDMzNi45IDQwMi4wLDMwMS41IDM2MS43LDI0NC4zIDI3Ni40LDE4MS4zIDIxMi4yLDk3LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViNjgzNCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjYyNC4wIiBjeT0iMzQ4LjgiIHI9IjUiIGZpbGw9IiNlYjY4MzQiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+U0dMYW5nLCBDPTE6IDE0NC41MSB0b2svcyB0b3RhbCwgMTUzLjcgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSI2MzIuMCIgeT0iMzQwLjgiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiPkM9MTwvdGV4dD4KPGNpcmNsZSBjeD0iNDI2LjQiIGN5PSIzMzYuOSIgcj0iNSIgZmlsbD0iI2ViNjgzNCIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT5TR0xhbmcsIEM9MjogMTk5LjkxIHRvay9zIHRvdGFsLCAxMDUuOSB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjQzNC40IiB5PSIzMjguOSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSI+Qz0yPC90ZXh0Pgo8Y2lyY2xlIGN4PSI0MDIuMCIgY3k9IjMwMS41IiByPSI1IiBmaWxsPSIjZWI2ODM0IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPlNHTGFuZywgQz00OiAzNjMuNzEgdG9rL3MgdG90YWwsIDk5LjkgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSI0MTAuMCIgeT0iMjkzLjUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiPkM9NDwvdGV4dD4KPGNpcmNsZSBjeD0iMzYxLjciIGN5PSIyNDQuMyIgcj0iNSIgZmlsbD0iI2ViNjgzNCIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT5TR0xhbmcsIEM9ODogNjI4Ljg3IHRvay9zIHRvdGFsLCA5MC4yIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iMzY5LjciIHk9IjIzNi4zIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIj5DPTg8L3RleHQ+CjxjaXJjbGUgY3g9IjI3Ni40IiBjeT0iMTgxLjMiIHI9IjUiIGZpbGw9IiNlYjY4MzQiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+U0dMYW5nLCBDPTE2OiA5MjEuMjYgdG9rL3MgdG90YWwsIDY5LjUgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSIyODQuNCIgeT0iMTczLjMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiPkM9MTY8L3RleHQ+CjxjaXJjbGUgY3g9IjIxMi4yIiBjeT0iOTcuMiIgcj0iNSIgZmlsbD0iI2ViNjgzNCIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT5TR0xhbmcsIEM9MzI6IDEzMTEuMDkgdG9rL3MgdG90YWwsIDU0LjAgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSIyMjAuMiIgeT0iODkuMiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSI+Qz0zMjwvdGV4dD4KPHJlY3QgeD0iMzYwIiB5PSI1NCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iI2ViNjgzNCIvPjx0ZXh0IHg9IjM3NS4wIiB5PSI2My4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIj5TR0xhbmc8L3RleHQ+Cjxwb2x5bGluZSBwb2ludHM9IjQ1MS4yLDM1Ni42IDM3Ni4yLDM0MS4zIDMzMi41LDMxMi41IDI3MC44LDI3Mi41IDE5OS42LDIyNS41IDEzMS44LDE4Mi4yIiBmaWxsPSJub25lIiBzdHJva2U9IiMyYTc4ZDYiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI0NTEuMiIgY3k9IjM1Ni42IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0sIEM9MTogMTA4LjQ4IHRvay9zIHRvdGFsLCAxMTEuOSB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjQ0My4yIiB5PSIzNzIuNiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9ImVuZCI+Qz0xPC90ZXh0Pgo8Y2lyY2xlIGN4PSIzNzYuMiIgY3k9IjM0MS4zIiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0sIEM9MjogMTc5LjM1IHRvay9zIHRvdGFsLCA5My43IHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iMzY4LjIiIHk9IjM1Ny4zIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0iZW5kIj5DPTI8L3RleHQ+CjxjaXJjbGUgY3g9IjMzMi41IiBjeT0iMzEyLjUiIHI9IjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+dkxMTSwgQz00OiAzMTIuNzYgdG9rL3MgdG90YWwsIDgzLjEgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSIzMjQuNSIgeT0iMzI4LjUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiIHRleHQtYW5jaG9yPSJlbmQiPkM9NDwvdGV4dD4KPGNpcmNsZSBjeD0iMjcwLjgiIGN5PSIyNzIuNSIgcj0iNSIgZmlsbD0iIzJhNzhkNiIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT52TExNLCBDPTg6IDQ5OC40NiB0b2svcyB0b3RhbCwgNjguMiB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjI2Mi44IiB5PSIyODguNSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9ImVuZCI+Qz04PC90ZXh0Pgo8Y2lyY2xlIGN4PSIxOTkuNiIgY3k9IjIyNS41IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0sIEM9MTY6IDcxNi4wMSB0b2svcyB0b3RhbCwgNTAuOSB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjE5MS42IiB5PSIyNDEuNSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9ImVuZCI+Qz0xNjwvdGV4dD4KPGNpcmNsZSBjeD0iMTMxLjgiIGN5PSIxODIuMiIgcj0iNSIgZmlsbD0iIzJhNzhkNiIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT52TExNLCBDPTMyOiA5MTYuODggdG9rL3MgdG90YWwsIDM0LjUgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSIxMjMuOCIgeT0iMTk4LjIiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiIHRleHQtYW5jaG9yPSJlbmQiPkM9MzI8L3RleHQ+CjxyZWN0IHg9IjQzNSIgeT0iNTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMyYTc4ZDYiLz48dGV4dCB4PSI0NTAuMCIgeT0iNjMuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiI+dkxMTTwvdGV4dD4KPHRleHQgeD0iNzIuMCIgeT0iNDQwLjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiPlVwIGFuZCB0byB0aGUgcmlnaHQgaXMgYmV0dGVyLiBPbmUgc2VydmVyIHBlciBDIGZvciBib3RoLCBvbiBvbmUgbm9kZS4gU0dMYW5nOiBzZ2xhbmctbmV1cm9uIGZiNWM1MGIuPC90ZXh0Pgo8dGV4dCB4PSI3Mi4wIiB5PSI0NTYuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSI+R1NNOEstMTAwIHVuZGVyIGxvYWQgKEM9OCB0byAzMik6IFNHTGFuZyAwLjk3LCAwLjk3LCAwLjk3LCB2TExNIDAuOTgsIDAuOTgsIDAuOTk7IGEgdGllIHdpdGhpbiBub2lzZS48L3RleHQ+Cjwvc3ZnPg==" alt="Total tokens per second against tokens per second per user, text, SGLang and vLLM on trn3" />
+<figcaption aria-hidden="true">Total tokens per second against tokens
+per second per user, text, SGLang and vLLM on trn3</figcaption>
+</figure>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2ODAiIGhlaWdodD0iNDcwIiB2aWV3Qm94PSIwIDAgNjgwIDQ3MCIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVG90YWwgb3V0cHV0IHRva2VucyBwZXIgc2Vjb25kIGFnYWluc3QgdG9rZW5zIHBlciBzZWNvbmQgcGVyIHVzZXIsIHRybjMgVFA9MTYuIFNHTGFuZyBpbWFnZSBDPTE6IDE0MiB0b3RhbCwgMTU0IHBlciB1c2VyOyBTR0xhbmcgaW1hZ2UgQz0yOiAyMDIgdG90YWwsIDEwNyBwZXIgdXNlcjsgU0dMYW5nIGltYWdlIEM9NDogMzY5IHRvdGFsLCAxMDAgcGVyIHVzZXI7IFNHTGFuZyBpbWFnZSBDPTg6IDY0MCB0b3RhbCwgOTEgcGVyIHVzZXI7IFNHTGFuZyBpbWFnZSBDPTE2OiA5NDIgdG90YWwsIDcxIHBlciB1c2VyOyBTR0xhbmcgaW1hZ2UgQz0zMjogMTMyMCB0b3RhbCwgNTQgcGVyIHVzZXI7IFNHTGFuZyBjbGlwIEM9MTogMTMzIHRvdGFsLCAxNTQgcGVyIHVzZXI7IFNHTGFuZyBjbGlwIEM9MjogMTkwIHRvdGFsLCAxMDUgcGVyIHVzZXI7IFNHTGFuZyBjbGlwIEM9NDogMzM1IHRvdGFsLCA5NiBwZXIgdXNlcjsgU0dMYW5nIGNsaXAgQz04OiA1NTUgdG90YWwsIDg1IHBlciB1c2VyOyBTR0xhbmcgY2xpcCBDPTE2OiA3NzMgdG90YWwsIDYzIHBlciB1c2VyOyBTR0xhbmcgY2xpcCBDPTMyOiAxMDExIHRvdGFsLCA0NSBwZXIgdXNlcjsgdkxMTSBpbWFnZSBDPTE6IDk2IHRvdGFsLCAxMTIgcGVyIHVzZXI7IHZMTE0gaW1hZ2UgQz0yOiAxNDggdG90YWwsIDg5IHBlciB1c2VyOyB2TExNIGltYWdlIEM9NDogMjMwIHRvdGFsLCA3MyBwZXIgdXNlcjsgdkxMTSBpbWFnZSBDPTg6IDMxNyB0b3RhbCwgNTQgcGVyIHVzZXI7IHZMTE0gaW1hZ2UgQz0xNjogMzkzIHRvdGFsLCAzNSBwZXIgdXNlcjsgdkxMTSBpbWFnZSBDPTMyOiA0NDggdG90YWwsIDIxIHBlciB1c2VyOyB2TExNIGNsaXAgQz0xOiA5MCB0b3RhbCwgMTEyIHBlciB1c2VyOyB2TExNIGNsaXAgQz0yOiAxMzYgdG90YWwsIDg3IHBlciB1c2VyOyB2TExNIGNsaXAgQz00OiAyMDQgdG90YWwsIDY5IHBlciB1c2VyOyB2TExNIGNsaXAgQz04OiAyNzEgdG90YWwsIDQ5IHBlciB1c2VyOyB2TExNIGNsaXAgQz0xNjogMzI1IHRvdGFsLCAzMSBwZXIgdXNlcjsgdkxMTSBjbGlwIEM9MzI6IDM2NCB0b3RhbCwgMTggcGVyIHVzZXIiPgo8cmVjdCB3aWR0aD0iNjgwIiBoZWlnaHQ9IjQ3MCIgZmlsbD0iI2ZjZmNmYiIvPgo8dGV4dCB4PSI3Mi4wIiB5PSIyNC4wIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIj5JbWFnZSBhbmQgdmlkZW8gdW5kZXIgbG9hZDogU0dMYW5nIGFoZWFkIGF0IGV2ZXJ5IGxvYWQ8L3RleHQ+Cjx0ZXh0IHg9IjcyLjAiIHk9IjQyLjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1MjUxNGUiPk11c2UtR2xpbW1lci0zMEIgb24gdHJuMywgVFA9MTY7IG9uZSAzNTJ4MjA4IEpQRUcgb3IgYSAxMi1mcmFtZSBjbGlwIHBlciByZXF1ZXN0LCAyNTYtdG9rZW4gYW5zd2VyPC90ZXh0Pgo8bGluZSB4MT0iNzIiIHgyPSI2NTAiIHkxPSIzODAuMCIgeTI9IjM4MC4wIiBzdHJva2U9IiNlMWUwZDkiLz48dGV4dCB4PSI2NC4wIiB5PSIzODQuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MDwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iMzM2LjkiIHkyPSIzMzYuOSIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iMzQwLjkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjIwMDwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iMjkzLjciIHkyPSIyOTMuNyIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iMjk3LjciIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjQwMDwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iMjUwLjYiIHkyPSIyNTAuNiIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iMjU0LjYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjYwMDwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iMjA3LjQiIHkyPSIyMDcuNCIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iMjExLjQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjgwMDwvdGV4dD4KPGxpbmUgeDE9IjcyIiB4Mj0iNjUwIiB5MT0iMTY0LjMiIHkyPSIxNjQuMyIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iMTY4LjMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjEwMDA8L3RleHQ+CjxsaW5lIHgxPSI3MiIgeDI9IjY1MCIgeTE9IjEyMS4xIiB5Mj0iMTIxLjEiIHN0cm9rZT0iI2UxZTBkOSIvPjx0ZXh0IHg9IjY0LjAiIHk9IjEyNS4xIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj4xMjAwPC90ZXh0Pgo8bGluZSB4MT0iNzIiIHgyPSI2NTAiIHkxPSI3OC4wIiB5Mj0iNzguMCIgc3Ryb2tlPSIjZTFlMGQ5Ii8+PHRleHQgeD0iNjQuMCIgeT0iODIuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9ImVuZCI+MTQwMDwvdGV4dD4KPHRleHQgeD0iNzIuMCIgeT0iMzk4LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjA8L3RleHQ+Cjx0ZXh0IHg9IjE0NC4yIiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MjA8L3RleHQ+Cjx0ZXh0IHg9IjIxNi41IiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NDA8L3RleHQ+Cjx0ZXh0IHg9IjI4OC44IiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NjA8L3RleHQ+Cjx0ZXh0IHg9IjM2MS4wIiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ODA8L3RleHQ+Cjx0ZXh0IHg9IjQzMy4yIiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTAwPC90ZXh0Pgo8dGV4dCB4PSI1MDUuNSIgeT0iMzk4LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjEyMDwvdGV4dD4KPHRleHQgeD0iNTc3LjgiIHk9IjM5OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xNDA8L3RleHQ+Cjx0ZXh0IHg9IjY1MC4wIiB5PSIzOTguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MTYwPC90ZXh0Pgo8bGluZSB4MT0iNzIiIHgyPSI2NTAiIHkxPSIzODAiIHkyPSIzODAiIHN0cm9rZT0iIzg5ODc4MSIvPgo8dGV4dCB4PSIzNjEuMCIgeT0iNDE4LjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1MjUxNGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnRva2VucyBwZXIgc2Vjb25kIHBlciB1c2VyIChtZWRpYW4gZGVjb2RlIHNwZWVkIG9mIGEgcmVxdWVzdCk8L3RleHQ+Cjx0ZXh0IHg9IjE4LjAiIHk9IjIyOS4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiB0cmFuc2Zvcm09InJvdGF0ZSgtOTAgMTggMjI5LjApIj50b3RhbCBvdXRwdXQgdG9rZW5zIHBlciBzZWNvbmQ8L3RleHQ+Cjxwb2x5bGluZSBwb2ludHM9IjYyOS42LDM0OS4zIDQ1OC42LDMzNi40IDQzNC4zLDMwMC40IDQwMC44LDI0Mi4wIDMyOS41LDE3Ni43IDI2Ny45LDk1LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViNjgzNCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjYyOS42IiBjeT0iMzQ5LjMiIHI9IjUiIGZpbGw9IiNlYjY4MzQiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+U0dMYW5nIGltYWdlLCBDPTE6IDE0Mi40NSB0b2svcyB0b3RhbCwgMTU0LjQgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSI2MzcuNiIgeT0iMzQxLjMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiPkM9MTwvdGV4dD4KPGNpcmNsZSBjeD0iNDU4LjYiIGN5PSIzMzYuNCIgcj0iNSIgZmlsbD0iI2ViNjgzNCIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT5TR0xhbmcgaW1hZ2UsIEM9MjogMjAxLjk2IHRvay9zIHRvdGFsLCAxMDcuMCB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjQ2Ni42IiB5PSIzMjguNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSI+Qz0yPC90ZXh0Pgo8Y2lyY2xlIGN4PSI0MzQuMyIgY3k9IjMwMC40IiByPSI1IiBmaWxsPSIjZWI2ODM0IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPlNHTGFuZyBpbWFnZSwgQz00OiAzNjguODEgdG9rL3MgdG90YWwsIDEwMC4zIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iNDQyLjMiIHk9IjI5Mi40IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIj5DPTQ8L3RleHQ+CjxjaXJjbGUgY3g9IjQwMC44IiBjeT0iMjQyLjAiIHI9IjUiIGZpbGw9IiNlYjY4MzQiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+U0dMYW5nIGltYWdlLCBDPTg6IDYzOS44OCB0b2svcyB0b3RhbCwgOTEuMCB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjQwOC44IiB5PSIyMzQuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSI+Qz04PC90ZXh0Pgo8Y2lyY2xlIGN4PSIzMjkuNSIgY3k9IjE3Ni43IiByPSI1IiBmaWxsPSIjZWI2ODM0IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPlNHTGFuZyBpbWFnZSwgQz0xNjogOTQyLjMyIHRvay9zIHRvdGFsLCA3MS4zIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iMzM3LjUiIHk9IjE2OC43IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIj5DPTE2PC90ZXh0Pgo8Y2lyY2xlIGN4PSIyNjcuOSIgY3k9Ijk1LjMiIHI9IjUiIGZpbGw9IiNlYjY4MzQiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+U0dMYW5nIGltYWdlLCBDPTMyOiAxMzE5LjkwIHRvay9zIHRvdGFsLCA1NC4yIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iMjc1LjkiIHk9Ijg3LjMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiPkM9MzI8L3RleHQ+CjxyZWN0IHg9IjIwMCIgeT0iNTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiNlYjY4MzQiLz48dGV4dCB4PSIyMTUuMCIgeT0iNjMuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiI+U0dMYW5nIGltYWdlPC90ZXh0Pgo8cG9seWxpbmUgcG9pbnRzPSI2MjcuMSwzNTEuMyA0NTEuNSwzMzkuMCA0MTkuMSwzMDcuNyAzNzcuNSwyNjAuMyAyOTkuNiwyMTMuMiAyMzUuOCwxNjIuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI2ODM0IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNCIvPgo8Y2lyY2xlIGN4PSI2MjcuMSIgY3k9IjM1MS4zIiByPSI1IiBmaWxsPSIjZWI2ODM0IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPlNHTGFuZyBjbGlwLCBDPTE6IDEzMy4wMCB0b2svcyB0b3RhbCwgMTUzLjYgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI0NTEuNSIgY3k9IjMzOS4wIiByPSI1IiBmaWxsPSIjZWI2ODM0IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPlNHTGFuZyBjbGlwLCBDPTI6IDE4OS44NiB0b2svcyB0b3RhbCwgMTA1LjEgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI0MTkuMSIgY3k9IjMwNy43IiByPSI1IiBmaWxsPSIjZWI2ODM0IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPlNHTGFuZyBjbGlwLCBDPTQ6IDMzNC45NyB0b2svcyB0b3RhbCwgOTYuMSB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM3Ny41IiBjeT0iMjYwLjMiIHI9IjUiIGZpbGw9IiNlYjY4MzQiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+U0dMYW5nIGNsaXAsIEM9ODogNTU0Ljc3IHRvay9zIHRvdGFsLCA4NC42IHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjk5LjYiIGN5PSIyMTMuMiIgcj0iNSIgZmlsbD0iI2ViNjgzNCIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT5TR0xhbmcgY2xpcCwgQz0xNjogNzczLjM3IHRvay9zIHRvdGFsLCA2My4wIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjM1LjgiIGN5PSIxNjIuMCIgcj0iNSIgZmlsbD0iI2ViNjgzNCIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT5TR0xhbmcgY2xpcCwgQz0zMjogMTAxMC41MSB0b2svcyB0b3RhbCwgNDUuNCB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+CjxyZWN0IHg9IjMxMiIgeT0iNTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiNlYjY4MzQiLz48dGV4dCB4PSIzMjcuMCIgeT0iNjMuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiI+U0dMYW5nIGNsaXA8L3RleHQ+Cjxwb2x5bGluZSBwb2ludHM9IjQ3NS44LDM1OS4zIDM5My43LDM0OC4wIDMzNC44LDMzMC40IDI2NS40LDMxMS41IDE5OS43LDI5NS4yIDE0OS4yLDI4My40IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYTc4ZDYiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI0NzUuOCIgY3k9IjM1OS4zIiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gaW1hZ2UsIEM9MTogOTYuMDQgdG9rL3MgdG90YWwsIDExMS44IHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iNDY3LjgiIHk9IjM1MS4zIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0iZW5kIj5DPTE8L3RleHQ+CjxjaXJjbGUgY3g9IjM5My43IiBjeT0iMzQ4LjAiIHI9IjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+dkxMTSBpbWFnZSwgQz0yOiAxNDguMzcgdG9rL3MgdG90YWwsIDg5LjAgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8dGV4dCB4PSIzODUuNyIgeT0iMzQwLjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1MjUxNGUiIHRleHQtYW5jaG9yPSJlbmQiPkM9MjwvdGV4dD4KPGNpcmNsZSBjeD0iMzM0LjgiIGN5PSIzMzAuNCIgcj0iNSIgZmlsbD0iIzJhNzhkNiIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT52TExNIGltYWdlLCBDPTQ6IDIyOS43NyB0b2svcyB0b3RhbCwgNzIuOCB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjMyNi44IiB5PSIzMjIuNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9ImVuZCI+Qz00PC90ZXh0Pgo8Y2lyY2xlIGN4PSIyNjUuNCIgY3k9IjMxMS41IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gaW1hZ2UsIEM9ODogMzE3LjM5IHRvay9zIHRvdGFsLCA1My41IHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iMjU3LjQiIHk9IjMwMy41IiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0iZW5kIj5DPTg8L3RleHQ+CjxjaXJjbGUgY3g9IjE5OS43IiBjeT0iMjk1LjIiIHI9IjUiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iI2ZjZmNmYiIgc3Ryb2tlLXdpZHRoPSIyIj48dGl0bGU+dkxMTSBpbWFnZSwgQz0xNjogMzkyLjkxIHRvay9zIHRvdGFsLCAzNS4zIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPHRleHQgeD0iMTkxLjciIHk9IjI4Ny4yIiBmb250LXNpemU9IjExIiBmaWxsPSIjNTI1MTRlIiB0ZXh0LWFuY2hvcj0iZW5kIj5DPTE2PC90ZXh0Pgo8Y2lyY2xlIGN4PSIxNDkuMiIgY3k9IjI4My40IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gaW1hZ2UsIEM9MzI6IDQ0Ny42NSB0b2svcyB0b3RhbCwgMjEuNCB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjE0MS4yIiB5PSIyNzUuNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9ImVuZCI+Qz0zMjwvdGV4dD4KPHJlY3QgeD0iNDI0IiB5PSI1NCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzJhNzhkNiIvPjx0ZXh0IHg9IjQzOS4wIiB5PSI2My4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIj52TExNIGltYWdlPC90ZXh0Pgo8cG9seWxpbmUgcG9pbnRzPSI0NzUuNiwzNjAuNSAzODcuNCwzNTAuNiAzMjEuOCwzMzYuMCAyNDguNywzMjEuNiAxODQuNiwzMDkuOCAxMzguMSwzMDEuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmE3OGQ2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNCIvPgo8Y2lyY2xlIGN4PSI0NzUuNiIgY3k9IjM2MC41IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gY2xpcCwgQz0xOiA5MC4zMCB0b2svcyB0b3RhbCwgMTExLjcgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIzODcuNCIgY3k9IjM1MC42IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gY2xpcCwgQz0yOiAxMzYuMzggdG9rL3MgdG90YWwsIDg3LjMgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIzMjEuOCIgY3k9IjMzNi4wIiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gY2xpcCwgQz00OiAyMDMuODUgdG9rL3MgdG90YWwsIDY5LjEgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIyNDguNyIgY3k9IjMyMS42IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gY2xpcCwgQz04OiAyNzAuNjMgdG9rL3MgdG90YWwsIDQ4LjkgdG9rL3MgcGVyIHVzZXI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxODQuNiIgY3k9IjMwOS44IiByPSI1IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiNmY2ZjZmIiIHN0cm9rZS13aWR0aD0iMiI+PHRpdGxlPnZMTE0gY2xpcCwgQz0xNjogMzI1LjMyIHRvay9zIHRvdGFsLCAzMS4yIHRvay9zIHBlciB1c2VyPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTM4LjEiIGN5PSIzMDEuNSIgcj0iNSIgZmlsbD0iIzJhNzhkNiIgc3Ryb2tlPSIjZmNmY2ZiIiBzdHJva2Utd2lkdGg9IjIiPjx0aXRsZT52TExNIGNsaXAsIEM9MzI6IDM2My43MCB0b2svcyB0b3RhbCwgMTguMyB0b2svcyBwZXIgdXNlcjwvdGl0bGU+PC9jaXJjbGU+CjxyZWN0IHg9IjUzNiIgeT0iNTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMyYTc4ZDYiLz48dGV4dCB4PSI1NTEuMCIgeT0iNjMuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiI+dkxMTSBjbGlwPC90ZXh0Pgo8dGV4dCB4PSI3Mi4wIiB5PSI0NDAuMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzg5ODc4MSI+RXZlcnkgcmVxdWVzdCB1bmlxdWUgKG5vIHByZWZpeCBvciBlbmNvZGVyIGNhY2hlIGhpdCk7IDRDIHJlcXVlc3RzLCBDIGF0IG9uY2UuIFNHTGFuZzogc2dsYW5nLW5ldXJvbiBmYjVjNTBiLjwvdGV4dD4KPHRleHQgeD0iNzIuMCIgeT0iNDU2LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiPlNvbGlkOiBpbWFnZSAoNDM3IHByb21wdCB0b2tlbnMpLCBkYXNoZWQ6IGNsaXAgKDU5NyBwcm9tcHQgdG9rZW5zKS4gT25lIHNlcnZlciBwZXIgQywgYXMgZm9yIHRleHQuPC90ZXh0Pgo8L3N2Zz4=" alt="Total tokens per second against tokens per second per user, image and clip, SGLang and vLLM on trn3" />
+<figcaption aria-hidden="true">Total tokens per second against tokens
+per second per user, image and clip, SGLang and vLLM on
+trn3</figcaption>
+</figure>
+<details>
+<summary>
+Load numbers
+</summary>
+<p>trn3, TP=16 on 4 devices, one node, both stacks. Text: 512-token
+prompt, 256-token answer, 4×C requests with at most C in flight
+(<code>sglang.bench_serving</code> and <code>vllm bench serve</code>,
+random tokens); tokens per second per user is 1000 / the median time per
+output token. Image and clip: 4×C unique requests (no prefix or encoder
+cache hit), at most C in flight, 256 tokens
+(<code>scripts/muse_bench.py</code>); per user is the median decode
+speed. Cells are SGLang / vLLM (<a href="../results/trn3-text-image-video/README.md">results</a>, <a href="../results/trn3-text-image-video/raw/mg-blog-vllm.log">vLLM
+log</a>). vLLM, and SGLang’s totals, per-user speeds, image and clip,
+ran with one server per C, built for C sequences; SGLang’s are from
+fb5c50b (<a href="../results/trn3-text-image-video/raw/mg-blog-sglang.log">log</a>).
+The text first token is SGLang at 6bbd0ef with the prefill fix, from one
+server built for 1 to 32 users (decode graphs 1, 2, 4, 8, 16, 32;
+32,768-token pool; <a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>,
+“Same config without packing”).</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>Users at once (C)</th>
+<th>Text total tok/s</th>
+<th>Text tok/s per user</th>
+<th>Text first token (SGLang 6bbd0ef)</th>
+<th>Image total tok/s</th>
+<th>Image first token</th>
+<th>Clip total tok/s</th>
+<th>Clip first token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>145 / 108 (+34%)</td>
+<td>154 / 112</td>
+<td>64 / 80 ms</td>
+<td>142 / 96</td>
+<td>0.14 / 0.38 s</td>
+<td>133 / 90</td>
+<td>0.26 / 0.55 s</td>
+</tr>
+<tr>
+<td>2</td>
+<td>200 / 179 (+12%)</td>
+<td>106 / 94</td>
+<td>87 / 131 ms</td>
+<td>202 / 148</td>
+<td>0.15 / 0.57 s</td>
+<td>190 / 136</td>
+<td>0.27 / 0.81 s</td>
+</tr>
+<tr>
+<td>4</td>
+<td>364 / 313 (+16%)</td>
+<td>100 / 83</td>
+<td>158 / 207 ms</td>
+<td>369 / 230</td>
+<td>0.23 / 0.95 s</td>
+<td>335 / 204</td>
+<td>0.40 / 1.32 s</td>
+</tr>
+<tr>
+<td>8</td>
+<td>629 / 498 (+26%)</td>
+<td>90 / 68</td>
+<td>253 / 372 ms</td>
+<td>640 / 317</td>
+<td>0.40 / 1.69 s</td>
+<td>555 / 271</td>
+<td>0.68 / 2.34 s</td>
+</tr>
+<tr>
+<td>16</td>
+<td>921 / 716 (+29%)</td>
+<td>70 / 51</td>
+<td>453 / 715 ms</td>
+<td>942 / 393</td>
+<td>0.77 / 3.22 s</td>
+<td>773 / 325</td>
+<td>1.25 / 4.40 s</td>
+</tr>
+<tr>
+<td>32</td>
+<td>1311 / 917 (+43%)</td>
+<td>54 / 35</td>
+<td>906 / 1546 ms</td>
+<td>1320 / 448</td>
+<td>1.50 / 6.37 s</td>
+<td>1011 / 364</td>
+<td>2.51 / 8.60 s</td>
+</tr>
+</tbody>
+</table>
+<p>At fb5c50b, before the prefill fix, SGLang’s text first token was
+106, 142, 258, 428, 770 and 1,509 ms; vLLM was ahead at 1 to 16 users.
+The fix is in section 5.</p>
+<p>With media the gap is widest. Each new request’s vision tower and
+prefill pause the streams already decoding, on both stacks, and SGLang’s
+tower takes about a fifth of vLLM’s time.</p>
+</details>
+<h2 id="introduction">Introduction</h2>
+<p>Muse-Glimmer-30B is a 30B vision-language model: text, image and
+video in, text out. We run it on AWS Trainium three ways, each with the
+platform’s native pieces: the Hugging Face model code on
+<strong>TorchNeuron</strong> (native PyTorch for Trainium),
+<strong>vLLM</strong> through its Neuron plugin
+<code>vllm-neuron</code>, and <strong>SGLang</strong> through its Neuron
+plugin <code>sglang-neuron</code>. This post shows how each path works,
+how we found the bottlenecks in our model port, and how to reproduce
+every number.</p>
+<h2 id="how-it-works">How it works</h2>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iMzMwIiB2aWV3Qm94PSIwIDAgNzYwIDMzMCIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iVGhyZWUgc29mdHdhcmUgc3RhY2tzIG9uIFRyYWluaXVtOiBuYXRpdmUgUHlUb3JjaCBvbiBUb3JjaE5ldXJvbjsgdkxMTSB3aXRoIHRoZSB2bGxtLW5ldXJvbiBwbHVnaW4gb24gbGlidG9yY2gtbmV1cm9ueC1saXRlOyBTR0xhbmcgd2l0aCB0aGUgc2dsYW5nLW5ldXJvbiBwbHVnaW4gb24gVG9yY2hOZXVyb247IGFsbCBvbiB0aGUgTmV1cm9uIGNvbXBpbGVyIGFuZCBydW50aW1lLiI+CjxyZWN0IHdpZHRoPSI3NjAiIGhlaWdodD0iMzMwIiBmaWxsPSIjZmNmY2ZiIi8+Cjx0ZXh0IHg9IjEzOC4wIiB5PSI0NCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TmF0aXZlIFB5VG9yY2g8L3RleHQ+CjxyZWN0IHg9IjI0IiB5PSI2MCIgd2lkdGg9IjIyOCIgaGVpZ2h0PSI0NiIgcng9IjQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzg5ODc4MSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjEzOC4wIiB5PSI4Ny4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NdXNlLUdsaW1tZXIgKEhGIHRyYW5zZm9ybWVycyk8L3RleHQ+CjxyZWN0IHg9IjI0IiB5PSIxMTQiIHdpZHRoPSIyMjgiIGhlaWdodD0iNDYiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4OTg3ODEiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxMzguMCIgeT0iMTQxLjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwYjBiMGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnRvcmNoLmNvbXBpbGUoYmFja2VuZD0ibmV1cm9uIik8L3RleHQ+CjxyZWN0IHg9IjI0IiB5PSIxNjgiIHdpZHRoPSIyMjgiIGhlaWdodD0iNDYiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4OTg3ODEiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxMzguMCIgeT0iMTk1LjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwYjBiMGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRvcmNoTmV1cm9uICh0b3JjaC1uZXVyb254KTwvdGV4dD4KPHRleHQgeD0iMzc4LjAiIHk9IjQ0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj52TExNPC90ZXh0Pgo8cmVjdCB4PSIyNjQiIHk9IjYwIiB3aWR0aD0iMjI4IiBoZWlnaHQ9IjQ2IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjODk4NzgxIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMzc4LjAiIHk9Ijg3LjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwYjBiMGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnZMTE0gMC4zMiAoc2NoZWR1bGVyLCBBUEkpPC90ZXh0Pgo8cmVjdCB4PSIyNjQiIHk9IjExNCIgd2lkdGg9IjIyOCIgaGVpZ2h0PSI0NiIgcng9IjQiIGZpbGw9IiMyYTc4ZDYiIHN0cm9rZT0iIzg5ODc4MSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjM3OC4wIiB5PSIxNDEuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+dmxsbS1uZXVyb24gKyBjb250cmliIG11c2VfZ2xpbW1lcjwvdGV4dD4KPHJlY3QgeD0iMjY0IiB5PSIxNjgiIHdpZHRoPSIyMjgiIGhlaWdodD0iNDYiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4OTg3ODEiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIzNzguMCIgeT0iMTk1LjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwYjBiMGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmxpYnRvcmNoLW5ldXJvbngtbGl0ZTwvdGV4dD4KPHRleHQgeD0iNjE4LjAiIHk9IjQ0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TR0xhbmc8L3RleHQ+CjxyZWN0IHg9IjUwNCIgeT0iNjAiIHdpZHRoPSIyMjgiIGhlaWdodD0iNDYiIHJ4PSI0IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4OTg3ODEiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI2MTguMCIgeT0iODcuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U0dMYW5nIDQzODgxYTcgKHNjaGVkdWxlciwgQVBJKTwvdGV4dD4KPHJlY3QgeD0iNTA0IiB5PSIxMTQiIHdpZHRoPSIyMjgiIGhlaWdodD0iNDYiIHJ4PSI0IiBmaWxsPSIjMmE3OGQ2IiBzdHJva2U9IiM4OTg3ODEiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI2MTguMCIgeT0iMTQxLjAiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnNnbGFuZy1uZXVyb24gKyBtb2RlbHMvbXVzZV9nbGltbWVyPC90ZXh0Pgo8cmVjdCB4PSI1MDQiIHk9IjE2OCIgd2lkdGg9IjIyOCIgaGVpZ2h0PSI0NiIgcng9IjQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzg5ODc4MSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjYxOC4wIiB5PSIxOTUuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VG9yY2hOZXVyb24gKHRvcmNoLW5ldXJvbngpPC90ZXh0Pgo8cmVjdCB4PSIyNCIgeT0iMjIyIiB3aWR0aD0iNzA4IiBoZWlnaHQ9IjQ2IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjODk4NzgxIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMzc4LjAiIHk9IjI0OS4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5OZXVyb24gY29tcGlsZXIgKG5ldXJvbngtY2MpIGFuZCBydW50aW1lLCBORUZGIHByb2dyYW1zPC90ZXh0Pgo8cmVjdCB4PSIyNCIgeT0iMjc2IiB3aWR0aD0iNzA4IiBoZWlnaHQ9IjQ2IiByeD0iNCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjODk4NzgxIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMzc4LjAiIHk9IjMwMy4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BV1MgVHJhaW5pdW0gKHRybjIsIHRybjMpPC90ZXh0Pgo8L3N2Zz4=" alt="Three software stacks on Trainium" />
+<figcaption aria-hidden="true">Three software stacks on
+Trainium</figcaption>
+</figure>
+<p><strong>Figure 1.</strong> The three stacks. Blue boxes are the
+plugin packages that carry Muse-Glimmer; everything else ships as
+is.</p>
+<ul>
+<li><strong>Native PyTorch.</strong> TorchNeuron is the PyTorch backend
+for Trainium (<code>torch-neuronx</code>). The Hugging Face model runs
+on device <code>neuron</code>;
+<code>torch.compile(backend=&quot;neuron&quot;, fullgraph=True)</code> turns
+prefill and decode into two Neuron programs (NEFFs).</li>
+<li><strong>vLLM.</strong> vllm-neuron is vLLM’s out-of-tree platform
+plugin, on <code>libtorch-neuronx-lite</code>. A model is a contrib
+package with a <code>vllm.general_plugins</code> entry point that
+registers it in every vLLM process; vLLM’s scheduler, paged KV cache and
+OpenAI server stay unchanged. The plugin compiles one graph per shape
+bucket at startup.</li>
+<li><strong>SGLang.</strong> sglang-neuron is SGLang’s platform plugin
+(<code>SGLANG_PLATFORM=neuron</code>), on TorchNeuron. A model is a
+package under <code>sglang_neuron/models/</code> plus one catalog entry;
+the platform points SGLang’s model registry at it. Its graph runner
+compiles and warms every prefill and decode shape at startup, so the
+server never compiles while it serves.</li>
+</ul>
+<p>In both serving ports the model is a graph module whose forward takes
+the step’s token ids, positions and per-layer paged-cache metadata
+(block table, slot mapping), and writes the step’s K/V into the pool in
+place.</p>
+<h2 id="feature-and-model-coverage">Feature and model coverage</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Native PyTorch</th>
+<th>vLLM + vllm-neuron</th>
+<th>SGLang + sglang-neuron</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>yes</td>
+<td>yes (one per prompt)</td>
+<td>yes (one per prompt; fixed shapes 448x448, 644x476, 476x672)</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>yes</td>
+<td>yes (one per prompt)</td>
+<td>yes (one per prompt; 8 frames at 480x368)</td>
+</tr>
+<tr>
+<td>Tensor parallel</td>
+<td>TP=2 (stock TP plan, 2 KV heads)</td>
+<td>TP=8 and TP=16 measured (KV heads replicated)</td>
+<td>TP=8 and TP=16 measured (KV heads replicated; vision tower split
+over the ranks)</td>
+</tr>
+<tr>
+<td>Reasoning split</td>
+<td>n/a</td>
+<td><code>--reasoning-parser muse_glimmer</code></td>
+<td><code>--reasoning-parser muse</code></td>
+</tr>
+<tr>
+<td>Compile</td>
+<td><code>torch.compile</code> fullgraph</td>
+<td>shape buckets at startup</td>
+<td>every shape at startup, vision graphs included</td>
+</tr>
+<tr>
+<td>Where the code lives</td>
+<td>this repo (<code>run_muse_glimmer.py</code>,
+<code>muse_compile.py</code>)</td>
+<td>vllm-project/vllm-neuron
+<code>contrib/models/muse_glimmer</code></td>
+<td>yahavb/sglang-neuron <a href="https://github.com/yahavb/sglang-neuron/tree/muse-glimmer-vision"><code>muse-glimmer-vision</code></a>
+(PR <a href="https://github.com/sgl-project/sglang-neuron/pull/46">sgl-project/sglang-neuron#46</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="architecture-and-workloads">1. Architecture and workloads</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Property</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decoder</td>
+<td>52 layers, hidden 6656, SwiGLU MLP 19968, vocabulary 202048</td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>32 query heads, 2 KV heads, head dim 128; layers repeat [sliding,
+sliding, sliding, full]</td>
+</tr>
+<tr>
+<td>Sliding layers</td>
+<td>2048-token window, RoPE (theta 500000)</td>
+</tr>
+<tr>
+<td>Full layers</td>
+<td>no position encoding (NoPE)</td>
+</tr>
+<tr>
+<td>Vision</td>
+<td>a ViT tower and adapter; images and videos become tokens in the
+prompt</td>
+</tr>
+</tbody>
+</table>
+<p>The model has details a serving port must reproduce exactly: a
+weight-less RMSNorm after the embedding, four centered RMSNorms per
+layer (<code>x * (1 + w)</code>, two with eps 1e-8), a gated attention
+output (<code>o_proj(attn * sigmoid(gate_proj(x)))</code>), a
+weight-less Q/K RMSNorm with the softmax scale
+(<code>3.87 / sqrt(128)</code>) folded into Q, and soft-capped logits
+(<code>20 * tanh(logits * 0.196 / 20)</code>). Both serving ports use
+the same plain-PyTorch decoder for this; only the stack around it
+differs.</p>
+<p><strong>Workload.</strong> One request at a time, greedy, context
+2048. Latency: the prompt “Explain quantum computing in simple terms.”
+(63 tokens) with a 256-token answer, median of three warm runs.
+Accuracy: the first 100 GSM8K test questions, 5-shot, with SGLang’s
+few-shot GSM8K prompts sent to <code>/v1/completions</code> on both
+servers (<a href="../scripts/gsm8k_openai.py"><code>scripts/gsm8k_openai.py</code></a>),
+plus two known-answer prompts (17 × 23 = 391; the capital of France) and
+a determinism check (the same prompt four times must give the same
+answer). Image and video (<a href="../scripts/muse_bench.py"><code>scripts/muse_bench.py</code></a>):
+the request lbw-web’s describe call sends (system “Reasoning strength:
+low”, the media, “In at most 12 words, what do you see?”), with a
+352x208 JPEG of a lake or a 12-frame 16 fps 352x208 mp4 of a cat (<a href="../bench_inputs"><code>bench_inputs/</code></a>), 256 tokens;
+every timed request is unique (a nonce and a 2x2 marker pixel block), so
+no prefix or encoder cache can hit. Their accuracy: the answers against
+HF eager (<a href="../scripts/muse_gate.py"><code>scripts/muse_gate.py</code></a>, <a href="../scripts/muse_eager_ref.py"><code>scripts/muse_eager_ref.py</code></a>)
+and 200 POPE questions, 100 yes and 100 adversarial no (<a href="../scripts/pope_subset.py"><code>scripts/pope_subset.py</code></a>).</p>
+<h2 id="three-native-paths">2. Three native paths</h2>
+<h3 id="native-pytorch-torchneuron">Native PyTorch: TorchNeuron</h3>
+<p>TorchNeuron registers Trainium as a PyTorch device, so the
+<code>transformers</code> code runs as is, eager or under
+<code>torch.compile(backend=&quot;neuron&quot;, fullgraph=True)</code>. Getting to
+zero graph breaks took three changes, all in <a href="../muse_compile.py"><code>muse_compile.py</code></a>:</p>
+<ul>
+<li><strong>Text decoder.</strong> The stock sliding-window cache keeps
+a Python-int length and recompiles every step. Every layer uses a
+full-length <code>StaticLayer</code> instead, and the sliding mask
+enforces the window: two graphs, prefill and decode.</li>
+<li><strong>Vision tower.</strong> Its 20 graph breaks all come from
+grid bookkeeping on the host (<code>.tolist()</code>, data-dependent
+shapes). We precompute that metadata on the host and run window
+attention as one SDPA call under a block-diagonal mask (fp32-equivalent
+to stock within 2.6e-6).</li>
+<li><strong>Tensor parallel.</strong> We create the process group
+without <code>device_id</code>, since <code>DeviceMesh</code> otherwise
+calls <code>split_group</code>, which the Neuron backend does not
+support. With 2 KV heads the stock TP plan stops at TP=2.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Rung (trn3, TP=2, 256 tokens)</th>
+<th>Decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text, eager</td>
+<td>3.3 tok/s</td>
+</tr>
+<tr>
+<td>text, <code>fullgraph=True</code></td>
+<td>15.2 tok/s</td>
+</tr>
+<tr>
+<td>image, text and vision compiled</td>
+<td>15.3 tok/s</td>
+</tr>
+<tr>
+<td>video, text and vision compiled</td>
+<td>15.1 tok/s</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="../RESULTS.md">RESULTS.md</a>. This path is the
+reference: it is the upstream model code, and the serving ports are
+checked against its math.</p>
+<h3 id="vllm-the-vllm-neuron-contrib-model">vLLM: the vllm-neuron
+contrib model</h3>
+<p>vllm-neuron is vLLM’s out-of-tree platform plugin for Trainium.
+Muse-Glimmer is a contrib model in <a href="https://github.com/vllm-project/vllm-neuron">vllm-project/vllm-neuron</a>
+(<code>contrib/models/muse_glimmer</code>, with a tutorial). It is a pip
+package that registers itself in every vLLM process through vLLM’s
+<code>vllm.general_plugins</code> entry point, and serves text, image
+and video (one image or one video per prompt). Three settings each cost
+a run to find: <code>VLLM_NEURON_BACKEND=neuron_native</code> (required
+on the 0.29 image), <code>NEURON_LOGICAL_NC_CONFIG</code> equal to the
+logical core size the devices are claimed with (vllm-neuron writes 1
+when it is unset), and <code>--reasoning-parser muse_glimmer</code>,
+which splits the reasoning channel from the answer.</p>
+<h3 id="sglang-a-new-sglang-neuron-model-package">SGLang: a new
+sglang-neuron model package</h3>
+<p>sglang-neuron is SGLang’s platform plugin for Trainium, built on
+TorchNeuron. SGLang keeps its own launcher, scheduler and API; the
+plugin supplies the device, KV pool, graph runner and models. SGLang
+already knows the checkpoint: its config class and the <code>muse</code>
+reasoning parser. The port is one package,
+<code>sglang_neuron/models/muse_glimmer</code>, and one catalog entry,
+on <a href="https://github.com/yahavb/sglang-neuron/tree/muse-glimmer-vision">yahavb/sglang-neuron
+<code>muse-glimmer-vision</code></a> (PR <a href="https://github.com/sgl-project/sglang-neuron/pull/46">sgl-project/sglang-neuron#46</a>;
+the first, text-only port is on <code>muse-glimmer-text</code>, <a href="../patches/sglang-neuron-muse-glimmer.patch">patch</a>). The
+decoder is in <code>graph.py</code>, the vision tower in
+<code>vision.py</code> and the media preprocessing in
+<code>media.py</code>. Two lessons from bring-up: the plugin refuses any
+environment variable starting with <code>SGLANG_NEURON_</code> that it
+does not read, and the image’s copy of the plugin must be uninstalled
+before an editable install, or both copies register SGLang hooks.</p>
+<p>How image and video work:</p>
+<ul>
+<li><strong>Fixed shapes.</strong> Every input is resized to a shape the
+server compiled for, so each one is one static graph. An image goes to
+the closest of 448x448, 644x476 and 476x672 by aspect ratio (391
+embeddings at 644x476); a video is cut to 8 frames
+(<code>np.linspace(0, n - 1, 8)</code>) at 480x368 (grid [4, 20, 26],
+520 embeddings), with the real timestamps. These are the vLLM port’s
+shapes and frame pick, so both stacks see the same pixels and the same
+prompt (<code>MUSE_GLIMMER_IMAGE_SHAPES=644x476</code> serves only the
+landscape shape, which all our inputs use).</li>
+<li><strong>Video through the transformers processor.</strong> SGLang’s
+own Muse-Glimmer processor takes images only and writes no image start
+and end tokens, so the plugin uses the transformers
+<code>MuseGlimmerProcessor</code>, as vLLM does. The Neuron image has
+neither torchcodec nor decord; the plugin decodes the mp4 with
+PyAV.</li>
+<li><strong>Vision tower graphs.</strong> The tower, adapter and
+projection compile as their own graphs, one per served shape, from the
+fullgraph form of <code>muse_compile.py</code>: the grid bookkeeping is
+computed once per shape on the host and the window attention is one SDPA
+under a block-diagonal mask. The tower runs once per item, and its rows
+are cached by the item’s hash for the prompt’s later chunks.</li>
+<li><strong>Tensor-parallel tower.</strong> With
+<code>MUSE_GLIMMER_VISION_TP=1</code> the tower’s 50 layers are split
+over the 16 ranks (one attention head a rank, the MLP by columns and
+rows, two all-reduces a layer). The image tower falls from 184-218 ms
+whole on one rank to 38-40 ms, the clip from 288-312 ms to 46 ms (<a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>).
+vLLM runs the tower whole on every rank.</li>
+<li><strong>Embedding prefill.</strong> The prefill graph takes the
+token ids and the tower’s rows, and the rows replace the media tokens in
+the prompt’s embedding before the first layer. Text, image and video
+share the prefill and decode graphs; a media prefill runs one request a
+forward.</li>
+</ul>
+<p>The gate for each change was the eager model: the server’s greedy
+reply was fed through HF bf16 eager and checked token by token (section
+6).</p>
+<h2 id="finding-the-bottleneck">3. Finding the bottleneck</h2>
+<p>Our first port decoded at 12.38 tok/s on vLLM and 6.27 tok/s on
+SGLang. Both stacks ran the same Muse-Glimmer decoder code, so we
+profiled that code rather than the stacks.</p>
+<p><strong>The device was busy the whole time.</strong> We captured
+SGLang’s system trace with <code>/start_profile</code> (activity
+<code>NEURON</code>). It showed one decode program per token, running
+back to back: 161.3 ms per execution, 161.3 ms start to start, with no
+host gaps. The step’s 106 collectives took 1.5 ms of that. So the time
+was spent inside the compiled program.</p>
+<p><strong>The cost grew with the KV pool.</strong> By default SGLang
+sizes its pool to fill the memory left after the weights: 305K tokens
+(7.56 GB per rank). vLLM’s job holds 16,384 tokens (512 blocks of 32).
+With <code>--max-total-tokens 16384</code>, SGLang decoded at 11.18
+tok/s, byte-identical answers. Something in the step scaled with the
+size of the cache it read.</p>
+<p><strong>The device profile named it.</strong> We captured two decode
+steps with the plugin’s serve-window profile
+(<code>SGLANG_NEURON_PROFILE_SERVE_RANKS=0</code>) and broke the
+instruction table down by engine and source line. It reported 91 ms per
+step, and GpSimd was the busiest engine at 51% of the window. Its top
+lines were the two KV gathers, <code>self.k_cache[block_table]</code>
+and <code>self.v_cache[block_table]</code>: <strong>at least 95 ms of
+GpSimd time over the two steps</strong>, plus matching copy and
+transpose instructions on the scalar, vector and tensor engines. On
+Trainium a gather through a runtime block table runs as
+software-generated dynamic DMA (the <code>DMA_DIRECT2D</code>
+instructions on GpSimd in the profile).</p>
+<h2 id="the-one-hot-kv-gather">4. The one-hot KV gather</h2>
+<p>Each row’s pages can be selected with a matmul instead of an
+index:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># before: dynamic DMA through the block table</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>kc <span class="op">=</span> k_cache[table].permute(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>).reshape(B, <span class="dv">1</span>, nblk <span class="op">*</span> page, d)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># after: static reads of the whole pool and a small tensor-engine matmul</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>onehot <span class="op">=</span> (table.unsqueeze(<span class="op">-</span><span class="dv">1</span>) <span class="op">==</span> torch.arange(pages).view(<span class="dv">1</span>, <span class="dv">1</span>, pages)).to(torch.bfloat16)  <span class="co"># [B, nblk, pages]</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>kc <span class="op">=</span> (onehot <span class="op">@</span> k_cache.view(pages, page <span class="op">*</span> d)).view(B, <span class="dv">1</span>, nblk <span class="op">*</span> page, d)</span></code></pre></div>
+<p>Every output element is a single <code>1 * x</code> term. The pool
+starts as zeros and only ever holds finite K/V, so the other terms are
+exact zeros, and the matmul picks out the same bf16 values in the same
+order. The cost moves from tiny, irregular DMAs to one sequential read
+of the pool: 2 × 4.2 MB per layer at a 16K-token pool. The tensor engine
+has spare capacity for the extra matmul. It is opt-in
+(<code>MUSE_GLIMMER_KV_ONEHOT_GATHER=1</code>) in both ports. For vLLM
+it is a <a href="../patches/vllm-neuron-muse-glimmer-onehot-kv-gather.patch">30-line
+patch to the public contrib model</a>.</p>
+<p>SGLang, cumulative (trn2, TP=8; <a href="../results/sglang-text-trn2/README.md">results</a>):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Time to first token</th>
+<th>Decode</th>
+<th>256-token answer</th>
+<th>GSM8K (100)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>our first Muse-Glimmer port, default pool (305K tokens)</td>
+<td>0.642 s</td>
+<td>6.27 tok/s</td>
+<td>41.29 s</td>
+<td>not run</td>
+</tr>
+<tr>
+<td>+ KV pool of 16,384 tokens</td>
+<td>0.428 s</td>
+<td>11.18 tok/s</td>
+<td>23.24 s</td>
+<td>0.97*</td>
+</tr>
+<tr>
+<td><strong>+ one-hot KV gather</strong></td>
+<td><strong>0.241 s</strong></td>
+<td><strong>44.64 tok/s</strong></td>
+<td><strong>5.95 s</strong></td>
+<td><strong>0.98</strong></td>
+</tr>
+</tbody>
+</table>
+<p>vLLM (same node and settings):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Time to first token</th>
+<th>Decode</th>
+<th>256-token answer</th>
+<th>GSM8K (100)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>our first Muse-Glimmer port</td>
+<td>0.390 s</td>
+<td>12.38 tok/s</td>
+<td>20.98 s</td>
+<td>0.96</td>
+</tr>
+<tr>
+<td><strong>+ one-hot KV gather</strong></td>
+<td><strong>0.193 s</strong></td>
+<td><strong>59.81 tok/s</strong></td>
+<td><strong>4.46 s</strong></td>
+<td><strong>0.95</strong></td>
+</tr>
+</tbody>
+</table>
+<p>* measured with SGLang’s own
+<code>python3 -m sglang.test.few_shot_gsm8k</code> (same prompts, native
+<code>/generate</code>). The one-hot build scored 0.98 on both
+clients.</p>
+<p>The time to first token also halved. The prefill reads its cached
+prefix through the same gather, which is the likely reason; we did not
+profile the prefill separately.</p>
+<h2 id="the-decode-attention-kernel-sglang">5. The decode attention
+kernel (SGLang)</h2>
+<p>With the one-hot gather in both ports, the same decoder code still
+decoded 25% slower on SGLang (44.64 tok/s) than on vLLM (59.81 tok/s).
+We profiled SGLang’s decode again to find out why.</p>
+<p><strong>Where the time went.</strong> One decode step took 22.9 ms on
+the device, back to back with the next, so the host was not the limit.
+Splitting one step’s instructions by source line (rank 0, one physical
+core):</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Time per step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MLP weight matmuls</td>
+<td>5.6 ms</td>
+</tr>
+<tr>
+<td>semaphore waits (no source line)</td>
+<td>3.4 ms</td>
+</tr>
+<tr>
+<td>K/V cache write</td>
+<td>2.4 ms</td>
+</tr>
+<tr>
+<td>one-hot gather</td>
+<td>1.8 ms</td>
+</tr>
+<tr>
+<td>compiler transposes</td>
+<td>1.1 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The K/V write was the surprise.
+<code>k_cache[slots // bs, :, slots % bs] = k</code> stores one token
+per layer, but the compiled program copied the layer’s whole 2 MB cache
+slice out and back for each of K and V (DMAs of 32 x 64 KB on GpSimd’s
+software queue). Each physical core moved 4.6 GB per step, against 3.4
+GB for its share of the weights.</p>
+<p><strong>The fix.</strong> sglang-neuron already runs its dense
+models’ decode through nkilib’s <code>attention_block_tkg</code>: one
+kernel call per layer for the QKV projection, the Q/K RMSNorm, RoPE,
+attention over the row’s pages, and a K/V write of one slot in place.
+Muse-Glimmer fits it with three choices:</p>
+<ul>
+<li>the Q/K norm is weight-less, so both gammas are ones and the softmax
+scale (<code>3.87 / sqrt(128)</code>) is the kernel’s
+<code>softmax_scale</code>;</li>
+<li>the NoPE layers pass no RoPE tables, and the sliding layers mask
+their window with <code>swa_start_pos_ids</code>;</li>
+<li>the kernel returns the attention without its output projection
+(<code>W_out=None</code>), so the gate
+(<code>attn * sigmoid(gate_proj(x))</code>) and <code>o_proj</code> stay
+in PyTorch.</li>
+</ul>
+<p>It is opt-in (<code>MUSE_GLIMMER_TKG_ATTN=1</code>, sglang-neuron <a href="https://github.com/yahavb/sglang-neuron/commit/266a248">266a248</a>).
+After it, a step takes 14.6 ms and each physical core moves 3.4 GB,
+about the weights alone. The kernel computes in its own precision, so it
+is not bit-exact. The known-answer prompts are unchanged, the free-text
+answer reads coherently and is identical over four runs, and GSM8K went
+from 0.98 to 0.99.</p>
+<p>With the kernel in, compiling with
+<code>--model-type=transformer</code> (vLLM Neuron’s setting) adds 5%
+with byte-identical answers. On the first port this setting showed no
+gain (section 7), because the gather hid it.</p>
+<p>SGLang, cumulative (same node and settings):</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Time to first token</th>
+<th>Decode</th>
+<th>256-token answer</th>
+<th>GSM8K (100)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one-hot KV gather (section 4)</td>
+<td>0.241 s</td>
+<td>44.64 tok/s</td>
+<td>5.95 s</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td>+ <code>MUSE_GLIMMER_TKG_ATTN=1</code></td>
+<td>0.217 s</td>
+<td>66.40 tok/s</td>
+<td>4.06 s</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td><strong>+ <code>--model-type=transformer</code></strong></td>
+<td><strong>0.209 s</strong></td>
+<td><strong>69.61 tok/s</strong></td>
+<td><strong>3.87 s</strong></td>
+<td><strong>0.99</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="on-trn3-the-rest-of-the-decode-step">On trn3: the rest of the
+decode step</h3>
+<p>At TP=16 on trn3 this build decoded 118.83 tok/s, a third of the
+weight-streaming ceiling (3.3 GB of weights a rank, about 2.8 ms a step
+at the measured HBM rate, 3.9 ms with the 105 all-reduces one after the
+other). The device profile of one step (rank 0, 8.6 ms) showed the
+weights were not the limit: by 32 us into a layer the next MLP was
+already in SBUF. A layer was a serial chain of small waits. Each fix
+below is an opt-in flag of the same build, kept only if the server’s
+replies still matched HF bf16 eager token for token, apart from near
+ties (section 6), and measured on one trn3 node, one request, 256 tokens
+(each row with its gate in the build’s <a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Flag (cumulative)</th>
+<th>What it changes</th>
+<th>Decode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the decode attention kernel (above)</td>
+<td></td>
+<td>117.4 tok/s</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_LM_HEAD_IN_OUT</code></td>
+<td>the LM head shard stored as [H, V/tp]: the compiler had transposed
+the whole shard every step (368 to 182 us)</td>
+<td>119.3</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_TKG_FUSED_NORM</code></td>
+<td>the layer’s input norm inside the attention kernel</td>
+<td>120.6</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_TKG_SB_OUT</code></td>
+<td>the kernel’s output stored as whole rows, not one 4-byte DMA
+descriptor per element (11.5 us a layer)</td>
+<td>128.3</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_MLP_SPLIT</code></td>
+<td>gate and up as two matmuls, so each physical core holds the columns
+it multiplies (no core-to-core copy before silu)</td>
+<td>132.6</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_NORM_ADD</code>,
+<code>MUSE_GLIMMER_NORM_ATTN</code></td>
+<td>after each all-reduce, one NKI kernel for the norm, the residual add
+and the next norm, and with the next attention</td>
+<td>135.3</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_TKG_HEADSPLIT</code></td>
+<td>the two physical cores split the attention kernel by query head,
+with no partial-sum exchange</td>
+<td>137.4</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_HS_OPROJ</code></td>
+<td>the output gate and o_proj inside the head-split kernel (about 15 us
+a layer of waiting gone)</td>
+<td>154.9</td>
+</tr>
+<tr>
+<td><code>MUSE_GLIMMER_MLP_KERN</code></td>
+<td>the norm-add and the whole MLP in one NKI kernel, the two cores’
+partial sums added in SBUF</td>
+<td>159.9</td>
+</tr>
+</tbody>
+</table>
+<p>The one-row decode graph runs all of them; the graphs for more rows
+keep the graph’s own norms, o_proj and MLP, which were faster there.
+<code>MUSE_GLIMMER_PREFILL_BUCKETS=128,512</code> adds prefill graphs
+below the 1024-token chunk, so a short prompt no longer runs padded to
+1024 tokens: the one-request text first token fell from 0.099 to 0.053 s
+(<a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>).
+That still left a 512-token prompt behind vLLM at 1 to 16 users: it ran
+the 1024 graph, and the prefill’s attention read the whole block table,
+24 pages of K and V a layer, though a first chunk has no prior. Commit
+6bbd0ef adds buckets every 128 tokens up to 896 and
+<code>MUSE_GLIMMER_PREFILL_FRESH=2</code>, where a first chunk’s graph
+reads no prior at all (block-diagonal attention over the chunk; the
+dropped columns were exact zeros after the softmax). A 530-token prompt
+now runs the 640 graph in about 63 ms on the device. The median first
+token at 1, 2, 4, 8, 16 and 32 users went from 106, 142, 258, 428, 770
+and 1,509 ms to 64, 87, 158, 253, 453 and 906 ms, ahead of vLLM at every
+load. The eager gate still passes: clip 71 of 72 tokens, image 99 of 99,
+text 105 of 106, each miss a near tie (<a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>).
+The device step (offline profile of rank 0) is now about 5.9 ms against
+the ~3.9 ms floor; the rest is the two all-reduces (about 28 us a layer)
+and the MLP’s 25 MB a physical core.</p>
+<h2 id="end-to-end-results">6. End-to-end results</h2>
+<figure>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2ODAiIGhlaWdodD0iMzgwIiB2aWV3Qm94PSIwIDAgNjgwIDM4MCIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sU2Vnb2UgVUksSGVsdmV0aWNhLEFyaWFsLHNhbnMtc2VyaWYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRGVjb2RlIHRva2VucyBwZXIgc2Vjb25kIG9uIHRybjIsIFRQPTg6IHZMTE0gMTIuMzggYmVmb3JlLCA1OS44MSB3aXRoIHRoZSBvbmUtaG90IEtWIGdhdGhlcjsgU0dMYW5nIDYuMjcgYmVmb3JlLCA0NC42NCB3aXRoIGl0LiI+CjxyZWN0IHdpZHRoPSI2ODAiIGhlaWdodD0iMzgwIiBmaWxsPSIjZmNmY2ZiIi8+Cjx0ZXh0IHg9IjY0IiB5PSIyNCIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBiMGIwYiI+RGVjb2RlIHNwZWVkLCBNdXNlLUdsaW1tZXItMzBCIHRleHQsIHRybjIsIFRQPTg8L3RleHQ+Cjx0ZXh0IHg9IjY0IiB5PSI0MiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzUyNTE0ZSI+dG9rZW5zIHBlciBzZWNvbmQsIG9uZSByZXF1ZXN0LCAyNTYtdG9rZW4gZ3JlZWR5IGFuc3dlcjwvdGV4dD4KPGxpbmUgeDE9IjY0IiB4Mj0iNjU2IiB5MT0iMzI0LjAiIHkyPSIzMjQuMCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iNTYiIHk9IjMyOC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjODk4NzgxIiB0ZXh0LWFuY2hvcj0iZW5kIj4wPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIyODUuNyIgeTI9IjI4NS43IiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1NiIgeT0iMjg5LjciIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjEwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIyNDcuNCIgeTI9IjI0Ny40IiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1NiIgeT0iMjUxLjQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjIwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIyMDkuMSIgeTI9IjIwOS4xIiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1NiIgeT0iMjEzLjEiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjMwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIxNzAuOSIgeTI9IjE3MC45IiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1NiIgeT0iMTc0LjkiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjQwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSIxMzIuNiIgeTI9IjEzMi42IiBzdHJva2U9IiNlMWUwZDkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSI1NiIgeT0iMTM2LjYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjUwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSI5NC4zIiB5Mj0iOTQuMyIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iNTYiIHk9Ijk4LjMiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjYwPC90ZXh0Pgo8bGluZSB4MT0iNjQiIHgyPSI2NTYiIHkxPSI1Ni4wIiB5Mj0iNTYuMCIgc3Ryb2tlPSIjZTFlMGQ5IiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iNTYiIHk9IjYwLjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM4OTg3ODEiIHRleHQtYW5jaG9yPSJlbmQiPjcwPC90ZXh0Pgo8cGF0aCBkPSJNMTQ3LjAsMzI0LjAgVjI4MC42IFExNDcuMCwyNzYuNiAxNTEuMCwyNzYuNiBIMjA3LjAgUTIxMS4wLDI3Ni42IDIxMS4wLDI4MC42IFYzMjQuMCBaIiBmaWxsPSIjMmE3OGQ2Ij48dGl0bGU+dkxMTSAodmxsbS1uZXVyb24pLCBvdXIgZmlyc3QgcG9ydDogMTIuMzggdG9rL3M8L3RpdGxlPjwvcGF0aD4KPHRleHQgeD0iMTc5LjAiIHk9IjI3MC42IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xMi4zODwvdGV4dD4KPHBhdGggZD0iTTIxMy4wLDMyNC4wIFY5OS4wIFEyMTMuMCw5NS4wIDIxNy4wLDk1LjAgSDI3My4wIFEyNzcuMCw5NS4wIDI3Ny4wLDk5LjAgVjMyNC4wIFoiIGZpbGw9IiNlYjY4MzQiPjx0aXRsZT52TExNICh2bGxtLW5ldXJvbiksIG9uZS1ob3QgS1YgZ2F0aGVyOiA1OS44MSB0b2svczwvdGl0bGU+PC9wYXRoPgo8dGV4dCB4PSIyNDUuMCIgeT0iODkuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NTkuODE8L3RleHQ+Cjx0ZXh0IHg9IjIxMi4wIiB5PSIzNDQuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+dkxMTSAodmxsbS1uZXVyb24pPC90ZXh0Pgo8cGF0aCBkPSJNNDQzLjAsMzI0LjAgVjMwNC4wIFE0NDMuMCwzMDAuMCA0NDcuMCwzMDAuMCBINTAzLjAgUTUwNy4wLDMwMC4wIDUwNy4wLDMwNC4wIFYzMjQuMCBaIiBmaWxsPSIjMmE3OGQ2Ij48dGl0bGU+U0dMYW5nIChzZ2xhbmctbmV1cm9uKSwgb3VyIGZpcnN0IHBvcnQ6IDYuMjcgdG9rL3M8L3RpdGxlPjwvcGF0aD4KPHRleHQgeD0iNDc1LjAiIHk9IjI5NC4wIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGIwYjBiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj42LjI3PC90ZXh0Pgo8cGF0aCBkPSJNNTA5LjAsMzI0LjAgVjE1Ny4xIFE1MDkuMCwxNTMuMSA1MTMuMCwxNTMuMSBINTY5LjAgUTU3My4wLDE1My4xIDU3My4wLDE1Ny4xIFYzMjQuMCBaIiBmaWxsPSIjZWI2ODM0Ij48dGl0bGU+U0dMYW5nIChzZ2xhbmctbmV1cm9uKSwgb25lLWhvdCBLViBnYXRoZXI6IDQ0LjY0IHRvay9zPC90aXRsZT48L3BhdGg+Cjx0ZXh0IHg9IjU0MS4wIiB5PSIxNDcuMSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBiMGIwYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NDQuNjQ8L3RleHQ+Cjx0ZXh0IHg9IjUwOC4wIiB5PSIzNDQuMCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzUyNTE0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U0dMYW5nIChzZ2xhbmctbmV1cm9uKTwvdGV4dD4KPGxpbmUgeDE9IjY0IiB4Mj0iNjU2IiB5MT0iMzI0LjAiIHkyPSIzMjQuMCIgc3Ryb2tlPSIjODk4NzgxIiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMzI2IiB5PSIzNTgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiMyYTc4ZDYiLz48dGV4dCB4PSIzNDQiIHk9IjM2OCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzUyNTE0ZSI+b3VyIGZpcnN0IHBvcnQ8L3RleHQ+CjxyZWN0IHg9IjQ5NiIgeT0iMzU4IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyIiBmaWxsPSIjZWI2ODM0Ii8+PHRleHQgeD0iNTE0IiB5PSIzNjgiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1MjUxNGUiPm9uZS1ob3QgS1YgZ2F0aGVyPC90ZXh0Pgo8L3N2Zz4=" alt="Decode speed of Muse-Glimmer-30B text on trn2 at TP=8, before and with the one-hot KV gather" />
+<figcaption aria-hidden="true">Decode speed of Muse-Glimmer-30B text on
+trn2 at TP=8, before and with the one-hot KV gather</figcaption>
+</figure>
+<p><strong>Figure 2.</strong> Decode tokens per second of our
+Muse-Glimmer port, first version and with the one-hot KV gather, one
+request with a 256-token greedy answer, trn2, TP=8 on 2 devices (LNC2).
+vLLM 12.38 → 59.81, SGLang 6.27 → 44.64.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Server</th>
+<th>Time to first token</th>
+<th>Decode</th>
+<th>256-token answer</th>
+<th>GSM8K (100)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vLLM + vllm-neuron, one-hot gather</td>
+<td>0.193 s</td>
+<td>59.81 tok/s</td>
+<td>4.46 s</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td>SGLang + sglang-neuron, one-hot gather</td>
+<td>0.241 s</td>
+<td>44.64 tok/s</td>
+<td>5.95 s</td>
+<td>0.98</td>
+</tr>
+<tr>
+<td>SGLang + sglang-neuron, decode attention kernel</td>
+<td>0.209 s</td>
+<td>69.61 tok/s</td>
+<td>3.87 s</td>
+<td>0.99</td>
+</tr>
+</tbody>
+</table>
+<p>These rows compare the ports as they stood in section 5, before the
+kernel reached vLLM. With the kernel (and the K/V write in it) in both
+ports, SGLang decoded 7% faster on trn2 (70.75 against 66.30 tok/s) and
+8% faster on trn3 at TP=16 (118.83 against 110.14 tok/s; <a href="../results/sglang-text-trn2/README.md">results</a>). With the trn3
+decode work and image and video in the same build, it decodes 43% faster
+for text and 38% faster with an image or a clip; see the TL;DR
+table.</p>
+<p><strong>Image and video against eager.</strong> Before timing, each
+server answered the fixed image and clip greedily, without the reasoning
+parser, 128 tokens, twice; the HF bf16 eager model (CPU) was then fed
+each reply and checked where the reply’s token is its own top-1. Both
+stacks repeat their replies exactly and give the same final answers.
+Image: both stacks give the same reply, and eager agrees on 108 of its
+109 tokens; the one miss is a near tie (gap 0.25 in log-probability).
+Clip: SGLang 72 of 72, vLLM 72 of 73 (one near tie, gap 0.06) (<a href="../results/trn3-text-image-video/raw/sglang/score_image.json">SGLang
+image</a>, <a href="../results/trn3-text-image-video/raw/sglang/score_video.json">clip</a>;
+<a href="../results/trn3-text-image-video/raw/vllm/score_image.json">vLLM
+image</a>, <a href="../results/trn3-text-image-video/raw/vllm/score_video.json">clip</a>).
+POPE (200 questions): SGLang F1 86.49, accuracy 87.5; vLLM F1 85.87,
+accuracy 87.0 (<a href="../results/trn3-text-image-video/raw/sglang/pope.txt">SGLang</a>,
+<a href="../results/trn3-text-image-video/raw/vllm/pope.txt">vLLM</a>).
+SGLang is ahead on POPE by 1 of 200 answers in accuracy. The SGLang
+scores are fb5c50b; vLLM’s rerun gave the same gate replies as the
+scored ones (<a href="../results/trn3-text-image-video/raw/vllm/gate.json">gate</a>).</p>
+<p><strong>GSM8K (100 questions, 5-shot) is a tie within noise.</strong>
+With the blog’s rule (the last integer of the answer), SGLang fb5c50b
+scores 0.98, 0.97, 0.97 and 0.97 at 1, 8, 16 and 32 users, and vLLM
+0.97, 0.98, 0.98 and 0.99 (<a href="../results/trn3-text-image-video/raw/sglang/gsm8k_c1.txt">SGLang</a>,
+<a href="../results/trn3-text-image-video/raw/sglang/gsm8k_c8.txt">8</a>,
+<a href="../results/trn3-text-image-video/raw/sglang/gsm8k_c16.txt">16</a>,
+<a href="../results/trn3-text-image-video/raw/sglang/gsm8k_c32.txt">32</a>;
+<a href="../results/trn3-text-image-video/raw/vllm/gsm8k_c1.json">vLLM</a>,
+<a href="../results/trn3-text-image-video/raw/vllm/gsm8k_c8.json">8</a>,
+<a href="../results/trn3-text-image-video/raw/vllm/gsm8k_c16.json">16</a>,
+<a href="../results/trn3-text-image-video/raw/vllm/gsm8k_c32.json">32</a>).
+Every cell is within 2 questions. SGLang’s extra miss at 8 to 32 users
+is question 78, which ends “#### 6.00”: right, but the last integer is
+0. A rule that reads decimals, applied to every saved answer text (vLLM
+at all four counts; SGLang one at a time and with 8 in flight, <a href="../results/trn3-text-image-video/raw/sglang/gsm8k_trace_p1.json">1</a>,
+<a href="../results/trn3-text-image-video/raw/sglang/gsm8k_trace_p8.json">8</a>),
+gives SGLang 0.98 and 0.98 and leaves vLLM’s scores unchanged. One at a
+time and with 8 in flight, SGLang’s answers differ on 7 questions; at
+the first different token of each, HF eager gives both choices the same
+log-probability (<a href="../results/trn3-text-image-video/raw/sglang/gsm8k_eager_gap.json">gap</a>),
+so batching breaks exact ties either way.</p>
+<p>Accuracy held. The known-answer prompts are identical on every build.
+GSM8K stays between 0.95 and 0.99, where one question is 0.01. Every
+kept build gives the same answer to the same prompt on each of four
+runs. Long answers do not match byte for byte across builds and stacks.
+The one-hot build’s reasoning differs from the gather build’s from
+character 144, and vLLM and SGLang differ from each other from character
+317; the kernel build’s differs again. All of them read coherently.</p>
+<h2 id="what-did-not-work">7. What did not work</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Result</th>
+<th>Why we dropped it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--model-type=transformer</code> (vLLM’s compile setting) on
+SGLang’s first port</td>
+<td>6.16 vs 6.27 tok/s</td>
+<td>no gain, and greedy repeats stopped matching (it helps once the
+gather is fixed, section 5)</td>
+</tr>
+<tr>
+<td>K/V write as rows of a <code>[slots, d]</code> view</td>
+<td>6.25 (big pool), 11.11 (16K) tok/s</td>
+<td>no change; warm-up’s in-place check showed the write was not
+copied</td>
+</tr>
+<tr>
+<td>gather pages with <code>index_select</code> on
+<code>[pages, page*d]</code></td>
+<td>10.92 vs 11.18 tok/s</td>
+<td>still a dynamic gather</td>
+</tr>
+<tr>
+<td>attend over the whole pool, mask by the block table’s inverse</td>
+<td>50.25 tok/s</td>
+<td>the answer depended on where a request’s pages sat in the pool</td>
+</tr>
+<tr>
+<td>static DMA for the weights
+(<code>--internal-disable-dge-levels=io</code>), one-hot build with the
+transformer model type</td>
+<td>37.62 vs 45.68 tok/s</td>
+<td>slower</td>
+</tr>
+<tr>
+<td>GQA as one matmul, masks built once per step, fused QKV and gate
+weights</td>
+<td>45.20 vs 44.64 tok/s</td>
+<td>small, and the answer changed</td>
+</tr>
+</tbody>
+</table>
+<p>The last one was the fastest. It summed the softmax in pool order, so
+the first run of a prompt and a run that reused cached prefix pages gave
+different text. The one-hot gather keeps the token order and gives up
+11% of that speed.</p>
+<p>On trn3, after the decode attention kernel (section 5; one request,
+256 tokens, the device step from offline profiles of rank 0; every row
+in the <a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Result</th>
+<th>Why we dropped it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the KV pool size as the decode’s cost (one run at 32,768 tokens read
+72.4 tok/s)</td>
+<td>117.5 tok/s at 16,384 and at 32,768; device step 8.61 / 8.48 ms</td>
+<td>did not reproduce; likely other CPU work on the node then</td>
+</tr>
+<tr>
+<td>weights on static DMA, off GpSimd
+(<code>--internal-disable-dge-levels=io</code>)</td>
+<td>device step 8.27 → 8.45 ms, serving 79-92 tok/s</td>
+<td>the runtime patches descriptors each call</td>
+</tr>
+<tr>
+<td>nkilib’s MLP decode kernel at this shard</td>
+<td>81.7 us a layer against ~50 us for the graph’s matmuls</td>
+<td>slower</td>
+</tr>
+<tr>
+<td>QKV projection outside the attention kernel, so the compiler can
+prefetch it</td>
+<td>118.8 vs 120.6 tok/s</td>
+<td>the extra HBM round trip costs more</td>
+</tr>
+<tr>
+<td>the norms’ cross-partition sums as a ones matmul</td>
+<td>127.7 vs 128.3 tok/s</td>
+<td>no gain</td>
+</tr>
+<tr>
+<td>down projection as a batch of two over the core halves</td>
+<td>127.3 vs 131.9 tok/s</td>
+<td>the compiler still copies between the cores</td>
+</tr>
+<tr>
+<td>14 compiler options that move or reorder DMAs (prefetch, QoS,
+ordering, descriptor reuse, …)</td>
+<td>7.75-7.83 ms against 7.76</td>
+<td>noise</td>
+</tr>
+<tr>
+<td>the norm-add kernel on the 6-row graph</td>
+<td>6 streams lost 4-7%</td>
+<td>its per-partition DMAs cost more than they save; one-row graphs
+only</td>
+</tr>
+<tr>
+<td>DMA priority classes, spill reloads on software DGE</td>
+<td>7.37-7.63 ms against 7.38-7.48</td>
+<td>no gain or worse</td>
+</tr>
+<tr>
+<td>the platform’s attention patches (hardware DGE, I-column QKV tiling,
+no core split)</td>
+<td>up to 4% slower</td>
+<td>slower</td>
+</tr>
+<tr>
+<td>the K/V write as the wait after the head-split kernel (ceiling test
+with no write)</td>
+<td>136.6 vs 136.9 tok/s</td>
+<td>the wait is the cores’ end-of-kernel barrier</td>
+</tr>
+<tr>
+<td>the two cores’ partial sums as two rows of the all-reduce</td>
+<td>140.9 tok/s, all-reduce 8.4 → 14.4 us a layer</td>
+<td>replaced by the in-kernel sum (154.9)</td>
+</tr>
+<tr>
+<td>the cores’ exchange on the DMA rings instead of GpSimd</td>
+<td>6.19 vs 5.92 ms</td>
+<td>slower</td>
+</tr>
+<tr>
+<td>the norms of the 6- and 13-row graphs in one kernel</td>
+<td>13 streams 83.9-84.7 vs 87.3 tok/s per stream</td>
+<td>its scale loads queue behind the weight loads</td>
+</tr>
+<tr>
+<td>runtime collective settings (QoS levels, mesh, kangaring, packet
+size)</td>
+<td>5.865-5.894 vs 5.892 ms</td>
+<td>no effect</td>
+</tr>
+</tbody>
+</table>
+<h2 id="future-directions">8. Future directions</h2>
+<ul>
+<li><strong>The rest of the decode step.</strong> On trn3 the step is
+about 5.9 ms against a ~3.9 ms floor (<a href="../results/trn3-text-image-video/sglang-neuron-ledger.md">ledger</a>).
+The two all-reduces take about 28 us a layer, partly skew between ranks,
+and the MLP 52 us for its 25 MB a physical core.</li>
+<li><strong>Graphs for more rows.</strong> The one-row decode graph has
+every kernel above; the graphs for 6 to 32 rows keep the graph’s own
+norms, o_proj and MLP, which is why one user gets 154-162 tok/s and two
+users 105-107 each.</li>
+<li><strong>Packed prefill.</strong> SGLang still prefills one request a
+forward; vLLM packs waiting prompts. Packing text prefills
+(<code>MUSE_GLIMMER_PACK_BUCKETS</code>) is in 6bbd0ef, opt-in; it gave
+no clear gain at 1 to 32 users and is left off.</li>
+<li><strong>The kernels on vLLM.</strong> The vLLM port could run the
+same head-split attention and MLP kernels.</li>
+<li><strong>Accuracy at full scale.</strong> GSM8K on all 1,319
+questions and the full POPE set would separate the servers beyond a few
+questions.</li>
+</ul>
+<h2 id="takeaways">9. Takeaways</h2>
+<ul>
+<li>Profile before you optimize. The system trace ruled out host
+overhead and collectives in one capture, and the device profile named
+the single source line.</li>
+<li>On Trainium, gathers through a runtime index are expensive. When the
+source is small, a one-hot matmul over the whole source swaps irregular
+DMA for sequential reads and spare tensor-engine work, and stays
+exact.</li>
+<li>A one-token write can cost a whole-buffer copy. Read the DMA sizes
+in the profile, not just the source line.</li>
+<li>Reuse the platform’s kernels. The decode kernel the plugin already
+ran for other models fit Muse-Glimmer with its own norm, gate and NoPE
+layers handled outside or by its options.</li>
+<li>Retest a refuted idea after the bottleneck moves. The transformer
+model type showed nothing behind the gather and 5% after it.</li>
+<li>Size the KV pool to the workload. A pool sized to “all free memory”
+made every decode step pay for memory it never used.</li>
+<li>Keep a change only if the answers hold: greedy repeats, known
+answers and a benchmark, on the same node and client as the
+baseline.</li>
+</ul>
+<h2 id="get-started-configurations-and-launch-commands">Get started:
+configurations and launch commands</h2>
+<p><strong>Hardware and software</strong> (trn3, the head-to-head rows;
+the trn2 rows used the text-only builds listed in <a href="../results/sglang-text-trn2/README.md">results/sglang-text-trn2</a>)</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>vLLM</th>
+<th>SGLang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instance</td>
+<td>trn3, 4 devices (claim <code>l-lnc2</code>, LNC2, 16 logical cores),
+TP=16</td>
+<td>same node</td>
+</tr>
+<tr>
+<td>Image</td>
+<td><code>public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04</code></td>
+<td><code>public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04</code></td>
+</tr>
+<tr>
+<td>Neuron SDK</td>
+<td>2.34 (neuronx-cc 2.29)</td>
+<td>2.33 (neuronx-cc 2.28.7631, torch-neuronx 2.14.3)</td>
+</tr>
+<tr>
+<td>Framework</td>
+<td>vLLM 0.32, vllm-neuron fork <code>muse-tkg-attn</code> (fa94e71: the
+decode attention kernel and its K/V write)</td>
+<td>SGLang 43881a7, sglang-neuron fork <code>muse-glimmer-vision</code>
+(6bbd0ef; the sweep ran at fb5c50b; PR
+sgl-project/sglang-neuron#46)</td>
+</tr>
+<tr>
+<td>Kubernetes job</td>
+<td><a href="../muse-glimmer-30b-vllm-trn3-bench-job.yaml"><code>muse-glimmer-30b-vllm-trn3-bench-job.yaml</code></a></td>
+<td><a href="../muse-glimmer-30b-sglang-trn3-bench-job.yaml"><code>muse-glimmer-30b-sglang-trn3-bench-job.yaml</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Both jobs run <a href="../scripts/trn3_sweep.sh"><code>scripts/trn3_sweep.sh</code></a>:
+one server per user count, then every client below.</p>
+<p><strong>vLLM</strong> (one user; for C users:
+<code>--max-num-seqs C</code>, <code>&quot;num_seqs_buckets&quot;: [C]</code>,
+<code>--num-gpu-blocks-override</code> 256C+256)</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> muse-tkg-attn https://github.com/yahavb/vllm-neuron <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> vllm-neuron checkout fa94e71</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> vllm-neuron/contrib/models/muse_glimmer</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">VLLM_NEURON_BACKEND</span><span class="op">=</span>neuron_native <span class="va">NEURON_LOGICAL_NC_CONFIG</span><span class="op">=</span>2 <span class="va">NEURON_CC_FLAGS</span><span class="op">=</span>--model-type=transformer <span class="dt">\</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">MUSE_GLIMMER_TKG_ATTN</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_TKG_KV_WRITE</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_KV_ONEHOT_GATHER</span><span class="op">=</span>1</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> serve meta-models/Muse-Glimmer-30B <span class="at">--served-model-name</span> Muse-Glimmer-30B <span class="dt">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--host</span> 127.0.0.1 <span class="at">--port</span> 8000 <span class="at">--tensor-parallel-size</span> 16 <span class="at">--max-model-len</span> 2048 <span class="dt">\</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">--max-num-seqs</span> 1 <span class="at">--max-num-batched-tokens</span> 1024 <span class="at">--num-gpu-blocks-override</span> 512 <span class="at">--no-enable-prefix-caching</span> <span class="dt">\</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--limit-mm-per-prompt</span> <span class="st">&#39;{&quot;image&quot;: 1, &quot;video&quot;: 1}&#39;</span> <span class="at">--media-io-kwargs</span> <span class="st">&#39;{&quot;video&quot;: {&quot;num_frames&quot;: -1}}&#39;</span> <span class="dt">\</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">--reasoning-parser</span> muse_glimmer <span class="at">--default-chat-template-kwargs</span> <span class="st">&#39;{&quot;reasoning_strength&quot;: &quot;low&quot;}&#39;</span> <span class="dt">\</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--additional-config</span> <span class="st">&#39;{&quot;neuron_config&quot;: {&quot;num_batched_tokens_buckets&quot;: [1024], &quot;num_seqs_buckets&quot;: [1]},</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;encoder_neuron_config&quot;: {&quot;encoder_attention_block_size&quot;: 1024,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="st">    &quot;num_encoder_input_buckets&quot;: [1024, 1564, 1632, 2080], &quot;encoder_cache_num_blocks&quot;: 16}}&#39;</span></span></code></pre></div>
+<p><strong>SGLang</strong> (one user; for C users:
+<code>--max-running-requests C --cuda-graph-bs-decode 1 C/2 C</code>,
+and <code>--max-total-tokens 32768</code> at 32; one server for 1 to 32
+users:
+<code>--max-running-requests 32 --cuda-graph-bs-decode 1 2 4 8 16 32 --max-total-tokens 32768</code>.
+The fb5c50b sweep ran <code>MUSE_GLIMMER_PREFILL_BUCKETS=128,512</code>
+without <code>MUSE_GLIMMER_PREFILL_FRESH</code>)</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> muse-glimmer-vision https://github.com/yahavb/sglang-neuron <span class="kw">&amp;&amp;</span> <span class="fu">git</span> <span class="at">-C</span> sglang-neuron checkout 6bbd0ef</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> uninstall <span class="at">-y</span> sglang-neuron <span class="kw">&amp;&amp;</span> <span class="ex">pip</span> install <span class="at">--no-deps</span> <span class="at">--no-build-isolation</span> <span class="at">-e</span> sglang-neuron</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SGLANG_PLATFORM</span><span class="op">=</span>neuron <span class="va">NEURON_LOGICAL_NC_CONFIG</span><span class="op">=</span>2 <span class="va">SGLANG_NEURON_DECODE_CONTEXTS</span><span class="op">=</span>256,512 <span class="dt">\</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">MUSE_GLIMMER_TKG_ATTN</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_NEURON_MODEL_TYPE</span><span class="op">=</span>transformer <span class="va">MUSE_GLIMMER_IMAGE_SHAPES</span><span class="op">=</span>644x476 <span class="dt">\</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">MUSE_GLIMMER_VISION_TP</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_PREFILL_BUCKETS</span><span class="op">=</span>128,256,384,512,640,768,896 <span class="va">MUSE_GLIMMER_PREFILL_FRESH</span><span class="op">=</span>2 <span class="dt">\</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">MUSE_GLIMMER_LM_HEAD_IN_OUT</span><span class="op">=</span>1 <span class="dt">\</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="va">MUSE_GLIMMER_TKG_FUSED_NORM</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_TKG_SB_OUT</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_MLP_SPLIT</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_NORM_ADD</span><span class="op">=</span>1 <span class="dt">\</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="va">MUSE_GLIMMER_NORM_ATTN</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_TKG_HEADSPLIT</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_HS_OPROJ</span><span class="op">=</span>1 <span class="va">MUSE_GLIMMER_MLP_KERN</span><span class="op">=</span>1</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> sglang.launch_server <span class="at">--model-path</span> meta-models/Muse-Glimmer-30B <span class="at">--served-model-name</span> Muse-Glimmer-30B <span class="dt">\</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">--host</span> 127.0.0.1 <span class="at">--port</span> 30000 <span class="at">--tp-size</span> 16 <span class="at">--context-length</span> 2048 <span class="at">--chunked-prefill-size</span> 1024 <span class="dt">\</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">--max-running-requests</span> 1 <span class="at">--cuda-graph-bs-decode</span> 1 <span class="at">--max-total-tokens</span> 16384 <span class="at">--mem-fraction-static</span> 0.6 <span class="dt">\</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">--disable-radix-cache</span> <span class="at">--reasoning-parser</span> muse <span class="at">--default-chat-template-kwargs</span> <span class="st">&#39;{&quot;reasoning_strength&quot;: &quot;low&quot;}&#39;</span></span></code></pre></div>
+<p><strong>Benchmarks</strong> (the same commands against either port,
+8000 or 30000)</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/sglang_text_client.py <span class="at">--url</span> http://127.0.0.1:30000 <span class="at">--model</span> Muse-Glimmer-30B <span class="at">--max-tokens</span> 256 <span class="at">--runs</span> 4</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/gsm8k_openai.py <span class="at">--url</span> http://127.0.0.1:30000 <span class="at">--model</span> Muse-Glimmer-30B <span class="at">--num-questions</span> 100</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/muse_bench.py <span class="at">--url</span> http://127.0.0.1:30000 <span class="at">--check</span> <span class="at">--vcost</span>        <span class="co"># answers, vision time</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/muse_bench.py <span class="at">--url</span> http://127.0.0.1:30000 <span class="at">--bench</span> <span class="at">--no-warm</span> <span class="at">--modes</span> image,video <span class="dt">\</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--concurrency</span> 8 <span class="at">--waves</span> 4 <span class="at">--min-requests</span> 4                                      <span class="co"># image and clip under load</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> sglang.bench_serving <span class="at">--backend</span> sglang <span class="at">--port</span> 30000 <span class="at">--dataset-name</span> random-ids <span class="at">--random-input-len</span> 512 <span class="dt">\</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--random-output-len</span> 256 <span class="at">--random-range-ratio</span> 1 <span class="at">--num-prompts</span> 32 <span class="at">--max-concurrency</span> 8   <span class="co"># text under load (SGLang)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ex">vllm</span> bench serve <span class="at">--base-url</span> http://127.0.0.1:8000 <span class="at">--model</span> Muse-Glimmer-30B <span class="at">--dataset-name</span> random <span class="dt">\</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">--random-input-len</span> 512 <span class="at">--random-output-len</span> 256 <span class="at">--ignore-eos</span> <span class="at">--num-prompts</span> 32 <span class="at">--max-concurrency</span> 8   <span class="co"># (vLLM)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/pope_subset.py <span class="at">--url</span> http://127.0.0.1:30000 <span class="at">--tsv</span> POPE.tsv <span class="at">--n-pos</span> 100 <span class="at">--n-neg</span> 100 <span class="at">--nproc</span> 1</span></code></pre></div>
+<p><strong>Profiling</strong> (SGLang)</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># system trace of any window</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:30000/start_profile <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;activities&quot;: [&quot;NEURON&quot;], &quot;output_dir&quot;: &quot;/tmp/profile&quot;}&#39;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ... one request ...</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-X</span> POST http://127.0.0.1:30000/stop_profile</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># device profile of decode steps on rank 0, set at launch</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SGLANG_NEURON_PROFILE_SERVE_RANKS</span><span class="op">=</span>0 <span class="va">SGLANG_NEURON_PROFILE_SERVE_START</span><span class="op">=</span>16 <span class="va">SGLANG_NEURON_PROFILE_SERVE_STEPS</span><span class="op">=</span>4</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="ex">neuron-explorer</span> view <span class="at">-n</span> <span class="op">&lt;</span>decode.neff<span class="op">&gt;</span> -s <span class="op">&lt;</span>profile.ntff<span class="op">&gt;</span> --output-format summary-json</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># instruction table (per engine, source line, DMA queue) for the breakdowns above</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="ex">neuron-explorer</span> view <span class="at">-n</span> <span class="op">&lt;</span>decode.neff<span class="op">&gt;</span> -s <span class="op">&lt;</span>profile.ntff<span class="op">&gt;</span> --output-format parquet <span class="at">--output-file</span> pq <span class="at">--ignore-event-trace</span></span></code></pre></div>
+</body>
+</html>
