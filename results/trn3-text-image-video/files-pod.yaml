@@ -1,0 +1,26 @@
+# CPU-only pod on the bench node to read the sweep's result files (/opt/muse-glimmer-30b/mg-blog) while jobs run:
+#   $K apply -f results/trn3-text-image-video/files-pod.yaml
+#   $K cp mg-blog-files:/cache/mg-blog ./raw
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mg-blog-files
+  namespace: default
+  labels: {owner: yahavb-mg-loop}
+  annotations: {consolidate.trn/allowed: "false"}
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  nodeSelector:
+    kubernetes.io/hostname: ip-192-168-192-6.us-east-2.compute.internal
+  tolerations:
+    - {key: node.kubernetes.io/unschedulable, operator: Exists, effect: NoSchedule}
+  containers:
+    - name: files
+      image: public.ecr.aws/neuron/neuron-observer:0.2.0
+      command: ["sh", "-c", "sleep infinity"]
+      resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {cpu: "1", memory: 1Gi}}
+      volumeMounts: [{name: node-cache, mountPath: /cache}]
+  volumes:
+    - name: node-cache
+      hostPath: {path: /opt/muse-glimmer-30b, type: DirectoryOrCreate}

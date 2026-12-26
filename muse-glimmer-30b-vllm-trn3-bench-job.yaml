@@ -1,0 +1,112 @@
+# Muse-Glimmer-30B on vLLM + vllm-neuron, trn3, TP=16 on 4 devices (l-lnc2, LNC2): text, image and video, the same
+# measurements and driver as muse-glimmer-30b-sglang-trn3-bench-job.yaml, on the same node, one server per user count
+# C built for C (--max-num-seqs C, sequence bucket [C], 256C+256 KV blocks so all C fit).
+# Stack: DLC 0.32.0.1.3.0 (SDK 2.34, vLLM 0.32); vllm-neuron fork branch muse-tkg-attn fa94e71 (main 7d5031c + the
+# decode attention kernel with its in-kernel K/V write), contrib model only installed over the image's vllm-neuron;
+# flags as the blog's trn3 vLLM rows (TKG_ATTN, TKG_KV_WRITE, KV_ONEHOT_GATHER, --model-type=transformer).
+#
+#   K="kubectl --context yahavb-Isengard@KEEP-trn3-dev1.us-east-2.eksctl.io"
+#   $K apply -f muse-glimmer-30b-vllm-trn3-bench-job.yaml; $K logs -f job/mg-blog-vllm
+#   $K delete job mg-blog-vllm
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mg-blog-vllm
+  namespace: default
+  labels: {owner: yahavb-mg-loop}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {owner: yahavb-mg-loop, app: mg-blog-vllm}
+      annotations: {consolidate.trn/allowed: "false"}
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        node-type: trn3-dev1
+        kubernetes.io/hostname: ip-192-168-192-6.us-east-2.compute.internal
+      tolerations:
+        - {key: node.kubernetes.io/unschedulable, operator: Exists, effect: NoSchedule}
+      resourceClaims:
+        - name: neurons
+          resourceClaimTemplateName: l-lnc2
+      initContainers:
+        - name: neuron-healthcheck
+          image: public.ecr.aws/neuron/neuron-observer:0.2.0
+          command: ["sh", "-c", "ls /dev/neuron*; neuron-observer health-check --test matmul"]
+          env: [{name: NEURON_RT_ALLOW_LEGACY_NEFF, value: "1"}]
+          resources: {claims: [{name: neurons}]}
+      containers:
+        - name: vllm
+          image: public.ecr.aws/neuron/pytorch-inference-vllm-neuronx:0.32.0.1.3.0-neuronx-py314-sdk2.34.0-ubuntu26.04
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - "-ec"
+            - |
+              cd /tmp && git clone -q -b "$BRANCH" "$REPO_URL" repo && cd repo
+              echo "PROVENANCE repo: $BRANCH $(git rev-parse HEAD) — $(git log -1 --pretty=%s | cut -c1-100)"
+              GIT_TERMINAL_PROMPT=0 git clone -q -b "$VLLM_NEURON_BRANCH" "$VLLM_NEURON_URL" /tmp/vllm-neuron
+              git -C /tmp/vllm-neuron checkout -q "$VLLM_NEURON_REF"
+              echo "PROVENANCE vllm-neuron: $VLLM_NEURON_BRANCH $(git -C /tmp/vllm-neuron rev-parse HEAD) — $(git -C /tmp/vllm-neuron log -1 --pretty=%s)"
+              python3 -m pip install -q -e /tmp/vllm-neuron/contrib/models/muse_glimmer 2>&1 | tail -2
+              command -v ffmpeg >/dev/null || python3 -m pip install -q imageio-ffmpeg 2>&1 | tail -1
+              python3 -m pip freeze 2>/dev/null | grep -iE "^(vllm|vllm.neuron|torch|libtorch-neuronx-lite|neuronx-cc|transformers)==|muse" | sed 's/^/PROVENANCE pip: /' || true
+              env | grep -E "^MUSE_GLIMMER_|^NEURON_CC_FLAGS|^VLLM_NEURON_BACKEND" | sed 's/^/PROVENANCE env: /'
+              mkdir -p "$VLLM_CACHE_ROOT" "$NKI_COMPILE_CACHE_URL"
+              for d in nki-trace-cache-uid0 nki-intermediate-cache; do
+                mkdir -p "/cache/var_tmp/$d" && rm -rf "/var/tmp/$d" && ln -s "/cache/var_tmp/$d" "/var/tmp/$d"
+              done
+              python3 - "$VLLM_CACHE_ROOT/neuron/compile_cache/nki" <<'PY'
+              import base64, glob, json, os, sys
+              for f in glob.glob(os.path.join(sys.argv[1], "*.json")):
+                  try:
+                      b = json.loads(base64.b64decode(json.load(open(f))["dumped_config"]))["klir_binary"]["binary"]
+                  except Exception:
+                      continue
+                  if not os.path.exists(b):
+                      for x in (f, f[:-5] + ".lock"):
+                          if os.path.exists(x):
+                              os.remove(x)
+                      print(f"dropped stale NKI index {os.path.basename(f)} (missing {b})")
+              PY
+              echo "NEFF cache at start: $(find "$VLLM_CACHE_ROOT/neuron/native_neff_cache" -name '*.neff' 2>/dev/null | wc -l) NEFFs"
+              bash scripts/trn3_sweep.sh vllm
+          resources:
+            claims: [{name: neurons}]
+            requests: {cpu: "48", memory: 220Gi, ephemeral-storage: 60Gi}
+            limits: {cpu: "64", memory: 400Gi, ephemeral-storage: 120Gi}
+          volumeMounts:
+            - {name: dshm, mountPath: /dev/shm}
+            - {name: node-cache, mountPath: /cache}
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: NEURON_CC_FLAGS, value: "--model-type=transformer"}
+            - {name: NEURON_RT_LOG_LEVEL, value: "ERROR"}
+            - {name: NEURON_CC_LOG_LEVEL, value: "ERROR"}
+            - {name: TORCH_DEVICE_BACKEND_AUTOLOAD, value: "0"}
+            - {name: VLLM_NEURON_BACKEND, value: "neuron_native"}
+            - {name: NEURON_LOGICAL_NC_CONFIG, value: "2"}
+            - {name: NEURON_SKIP_EFA_AFFINITY, value: "1"}
+            - {name: MUSE_GLIMMER_TKG_ATTN, value: "1"}
+            - {name: MUSE_GLIMMER_TKG_KV_WRITE, value: "1"}
+            - {name: MUSE_GLIMMER_KV_ONEHOT_GATHER, value: "1"}
+            - {name: HF_HOME, value: "/cache/hf_cache"}
+            - {name: VLLM_CACHE_ROOT, value: "/cache/vllm_cache"}
+            - {name: NKI_COMPILE_CACHE_URL, value: "/cache/nki_cache"}
+            - {name: RUN_DIR, value: "/cache/mg-blog/vllm"}
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - {name: REPO_URL, value: "https://github.com/yahavb/Muse-Glimmer-30B.git"}
+            - {name: BRANCH, value: "blog-image-video"}
+            - {name: VLLM_NEURON_URL, value: "https://github.com/yahavb/vllm-neuron.git"}
+            - {name: VLLM_NEURON_BRANCH, value: "muse-tkg-attn"}
+            - {name: VLLM_NEURON_REF, value: "fa94e71f6148a503d6c2774d7bff1de629a7a071"}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: HF_TOKEN}}
+      volumes:
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 32Gi}
+        - name: node-cache
+          hostPath: {path: /opt/muse-glimmer-30b, type: DirectoryOrCreate}

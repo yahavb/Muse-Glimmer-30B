@@ -1,0 +1,108 @@
+# Muse-Glimmer-30B on SGLang + sglang-neuron, trn3, TP=16 on 4 devices (l-lnc2, LNC2): text, image and video, the
+# blog's measurements (docs/BLOG.md), one server per user count C built for C. The plugin is pinned: fork
+# yahavb/sglang-neuron branch muse-glimmer-vision, commit fb5c50b (PR sgl-project/sglang-neuron#46), installed over the
+# image's copy (editable, no deps); the flags are the recipe's (docs/model-recipes/muse-glimmer.md). The vLLM job
+# (muse-glimmer-30b-vllm-trn3-bench-job.yaml) runs the same driver on the same node.
+# Flow: matmul health check -> clone this repo + the plugin -> install -> scripts/trn3_sweep.sh sglang
+# (results in /opt/muse-glimmer-30b/mg-blog/sglang on the node, results/trn3-text-image-video in this repo).
+#
+#   K="kubectl --context yahavb-Isengard@KEEP-trn3-dev1.us-east-2.eksctl.io"
+#   $K apply -f muse-glimmer-30b-sglang-trn3-bench-job.yaml; $K logs -f job/mg-blog-sglang
+#   $K delete job mg-blog-sglang     # when done (frees the 4 devices)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mg-blog-sglang
+  namespace: default
+  labels: {owner: yahavb-mg-loop}
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: {owner: yahavb-mg-loop, app: mg-blog-sglang}
+      annotations: {consolidate.trn/allowed: "false"}
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 5
+      nodeSelector:
+        node-type: trn3-dev1
+        kubernetes.io/hostname: ip-192-168-192-6.us-east-2.compute.internal
+      tolerations:
+        - {key: node.kubernetes.io/unschedulable, operator: Exists, effect: NoSchedule}
+      resourceClaims:
+        - name: neurons
+          resourceClaimTemplateName: l-lnc2
+      initContainers:
+        - name: neuron-healthcheck
+          image: public.ecr.aws/neuron/neuron-observer:0.2.0
+          command: ["sh", "-c", "ls /dev/neuron*; neuron-observer health-check --test matmul"]
+          env: [{name: NEURON_RT_ALLOW_LEGACY_NEFF, value: "1"}]
+          resources: {claims: [{name: neurons}]}
+      containers:
+        - name: sglang
+          image: public.ecr.aws/neuron/pytorch-inference-sglang-neuron:v0.1.0-neuron-py314-sdk-2.33.0-ubuntu26.04
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/bash
+            - "-ec"
+            - |
+              cd /tmp && git clone -q -b "$BRANCH" "$REPO_URL" repo && cd repo
+              echo "PROVENANCE repo: $BRANCH $(git rev-parse HEAD) — $(git log -1 --pretty=%s | cut -c1-100)"
+              git clone -q -b "$PLUGIN_BRANCH" "$PLUGIN_REPO" /tmp/sglang-neuron
+              git -C /tmp/sglang-neuron checkout -q "$PLUGIN_REF"
+              echo "PROVENANCE sglang-neuron: $PLUGIN_BRANCH $(git -C /tmp/sglang-neuron rev-parse HEAD) — $(git -C /tmp/sglang-neuron log -1 --pretty=%s)"
+              python3 -m pip uninstall -y -q sglang-neuron 2>&1 | tail -1 || true
+              python3 -m pip install -q --no-deps --no-build-isolation -e /tmp/sglang-neuron 2>&1 | tail -2
+              command -v ffmpeg >/dev/null || python3 -m pip install -q imageio-ffmpeg 2>&1 | tail -1
+              python3 -c 'import importlib.metadata as m, sglang_neuron; print("PROVENANCE pip:", {p: m.version(p) for p in ("sglang", "sglang-neuron", "torch", "torch-neuronx", "neuronx-cc", "transformers")}, "plugin at", sglang_neuron.__path__[0])'
+              env | grep -E "^(MUSE_GLIMMER|SGLANG_NEURON)_" | sort | sed 's/^/PROVENANCE env: /'
+              DIGEST=$(TORCH_DEVICE_BACKEND_AUTOLOAD=0 python3 -c 'from sglang_neuron.backend import compile_cache as c; print(c.kernel_sources_digest()[:12])' 2>/dev/null | tail -1)
+              CC=/cache/mg-muse/cc/$DIGEST
+              export TORCH_NEURONX_NEFF_CACHE_DIR=$CC/neff TORCH_NEURONX_HLO_CACHE_DIR=$CC/hlo NKI_COMPILE_CACHE_URL=$CC/nki
+              echo "compile cache $CC: $(find $CC -name '*.neff' 2>/dev/null | wc -l) NEFFs"
+              bash scripts/trn3_sweep.sh sglang
+          securityContext: {capabilities: {add: ["SYS_NICE"]}}
+          resources:
+            claims: [{name: neurons}]
+            requests: {cpu: "48", memory: 220Gi, ephemeral-storage: 60Gi}
+            limits: {cpu: "64", memory: 400Gi, ephemeral-storage: 120Gi}
+          volumeMounts:
+            - {name: node-cache, mountPath: /cache}
+            - {name: dshm, mountPath: /dev/shm}
+          env:
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: SGLANG_PLATFORM, value: "neuron"}
+            - {name: NEURON_SKIP_EFA_AFFINITY, value: "1"}
+            - {name: NEURON_LOGICAL_NC_CONFIG, value: "2"}
+            - {name: HF_HOME, value: "/cache/hf_cache"}
+            - {name: RUN_DIR, value: "/cache/mg-blog/sglang"}
+            - name: NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
+            - {name: REPO_URL, value: "https://github.com/yahavb/Muse-Glimmer-30B.git"}
+            - {name: BRANCH, value: "blog-image-video"}
+            - {name: PLUGIN_REPO, value: "https://github.com/yahavb/sglang-neuron.git"}
+            - {name: PLUGIN_BRANCH, value: "muse-glimmer-vision"}
+            - {name: PLUGIN_REF, value: "fb5c50b"}
+            # the pinned flag set (docs/model-recipes/muse-glimmer.md on muse-glimmer-vision-docs-backup)
+            - {name: MUSE_GLIMMER_TKG_ATTN, value: "1"}
+            - {name: MUSE_GLIMMER_NEURON_MODEL_TYPE, value: "transformer"}
+            - {name: MUSE_GLIMMER_IMAGE_SHAPES, value: "644x476"}
+            - {name: MUSE_GLIMMER_VISION_TP, value: "1"}
+            - {name: MUSE_GLIMMER_PREFILL_BUCKETS, value: "128,512"}
+            - {name: MUSE_GLIMMER_LM_HEAD_IN_OUT, value: "1"}
+            - {name: MUSE_GLIMMER_TKG_FUSED_NORM, value: "1"}
+            - {name: MUSE_GLIMMER_TKG_SB_OUT, value: "1"}
+            - {name: MUSE_GLIMMER_MLP_SPLIT, value: "1"}
+            - {name: MUSE_GLIMMER_NORM_ADD, value: "1"}
+            - {name: MUSE_GLIMMER_NORM_ATTN, value: "1"}
+            - {name: MUSE_GLIMMER_TKG_HEADSPLIT, value: "1"}
+            - {name: MUSE_GLIMMER_HS_OPROJ, value: "1"}
+            - {name: MUSE_GLIMMER_MLP_KERN, value: "1"}
+            - {name: SGLANG_NEURON_DECODE_CONTEXTS, value: "256,512"}
+            - name: HF_TOKEN
+              valueFrom: {secretKeyRef: {name: hf-token, key: HF_TOKEN}}
+      volumes:
+        - name: node-cache
+          hostPath: {path: /opt/muse-glimmer-30b, type: DirectoryOrCreate}
+        - name: dshm
+          emptyDir: {medium: Memory, sizeLimit: 32Gi}
