@@ -1,0 +1,19 @@
+Decode-step device profile, rank 0, TP16 on 4 trn3 devices (LNC2), one user.
+Window: 4 decode steps starting at step 16, plugin 6bbd0ef, neuron-explorer summary-json (runtime 2.35.30 (d2725)).
+
+Total time of the profile: 32.4 ms (4 steps, about 8.1 ms a step while profiling).
+
+Busy time of each engine over those 4 steps, largest first:
+  DMA (all queues)                 21.2 ms
+  GpSimd engine                    14.2 ms
+  Tensor engine (PE)               11.8 ms
+  Collectives (all-reduce ops)      6.8 ms
+  Vector engine                     6.3 ms
+  Scalar engine                     2.4 ms
+  Sync engine                       0.5 ms
+
+DMA split: software-dynamic DMA 20.5 ms, carrying 99% of the bytes (14.7 GB); static DMA 2.2 ms; hardware-dynamic DMA 1.4 ms.
+Estimated memory-bandwidth use: 14.5%. Estimated FLOP use: 0.14%.
+
+In plain words: a decode step mostly moves weights and K/V through DMA. The Tensor engine is busy for about half as long as the DMA. The 14.7 GB is about 3.7 GB a step, close to the rank's share of the 30B weights in bf16 (3.75 GB).
+Profiling slows the steps. The unprofiled decode step is about 6.6 ms in the ledger, so read these as shares, not as speeds.

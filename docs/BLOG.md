@@ -384,6 +384,24 @@ eager gate still passes: clip 71 of 72 tokens, image 99 of 99, text 105 of 106, 
 device step (offline profile of rank 0) is now about 5.9 ms against the ~3.9 ms floor; the rest is the two
 all-reduces (about 28 us a layer) and the MLP's 25 MB a physical core.
 
+### What a decode step looks like on trn3
+
+A device profile of four decode steps at the shipped build (6bbd0ef, one user, rank 0, TP16 on 4 devices), opened in
+Perfetto. Every engine is busy from the start of each step to its end; the step has no idle gaps inside it. The
+gap after the first step is time between two profiled steps, not model time.
+
+![Four decode steps on trn3, all engines](figures/profile-decode-overview.png)
+
+The Tensor and TensorMatrix rows are long solid bars: each matmul waits on its weights as they stream in. Over the
+four steps DMA was busy 21.2 ms against 11.8 ms for the Tensor engine, GpSimd 14.2 ms, the all-reduces 6.8 ms and
+the Vector engine 6.3 ms. DMA moved 14.7 GB, about 3.7 GB a step, close to one rank's share of the weights in bf16
+(3.75 GB). So decode is bound by reading weights, not by math. Profiling slows a step to about 8.1 ms (6.6 ms
+without it), so read these as shares, not speeds.
+([summary](../results/trn3-text-image-video/profile/summary.txt),
+[summary JSON](../results/trn3-text-image-video/profile/decode_summary.json))
+
+![Tensor and TensorMatrix engines across the four steps](figures/profile-decode-tensor.png)
+
 ## 6. End-to-end results
 
 ![Decode speed of Muse-Glimmer-30B text on trn2 at TP=8, before and with the one-hot KV gather](figures/decode-speed-trn2.svg)
@@ -567,10 +585,13 @@ curl -X POST http://127.0.0.1:30000/start_profile -H 'Content-Type: application/
   -d '{"activities": ["NEURON"], "output_dir": "/tmp/profile"}'
 # ... one request ...
 curl -X POST http://127.0.0.1:30000/stop_profile
-# device profile of decode steps on rank 0, set at launch
+# device profile of decode steps on rank 0, set at launch. Use a separate server launch for this one:
+# a server started with these variables refuses /start_profile (HTTP 500).
 export SGLANG_NEURON_PROFILE_SERVE_RANKS=0 SGLANG_NEURON_PROFILE_SERVE_START=16 SGLANG_NEURON_PROFILE_SERVE_STEPS=4
 neuron-explorer view -n <decode.neff> -s <profile.ntff> --output-format summary-json
 # instruction table (per engine, source line, DMA queue) for the breakdowns above
 neuron-explorer view -n <decode.neff> -s <profile.ntff> --output-format parquet --output-file pq --ignore-event-trace
+# timeline for ui.perfetto.dev (opens locally in the browser)
+neuron-explorer view -n <decode.neff> -s <profile.ntff> --output-format perfetto
 ```
 
