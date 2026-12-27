@@ -386,17 +386,26 @@ all-reduces (about 28 us a layer) and the MLP's 25 MB a physical core.
 
 ### What a decode step looks like on trn3
 
-A device profile of four decode steps at the shipped build (6bbd0ef, one user, rank 0, TP16 on 4 devices), opened in
-Perfetto. Every engine is busy from the start of each step to its end; the step has no idle gaps inside it. The
-gap after the first step is time between two profiled steps, not model time.
+**The Neuron tools show where the remaining time is, and that it is weight reads, not math.** Each decode step
+reads about **3.7 GB per rank** (one rank's share of the 30B weights in bf16). At the memory speed one rank gets, that
+read alone takes about **2.8 ms**; with the step's all-reduces the floor is about **3.9 ms**. A step takes **6.6 ms**.
+So the ceiling, and how far the step is from it, can be read straight off the profile.
+
+That also tells you where the next win is. **Smaller weights, such as 8-bit instead of 16-bit, cut the bytes read
+per step and speed up decode directly. Faster math would not help:** the matmul and elementwise work already runs in
+fused kernels (sections 4 and 5) and keeps every engine busy for the whole step.
+
+The profile below covers four decode steps at the shipped build (6bbd0ef, one user, rank 0, TP16 on 4 devices),
+opened in Perfetto. Read each step left to right: every engine is busy from the start of the step to its end, with no
+idle gaps inside it. The shaded band after the first step is the profiler waiting to record the next step. It is not
+part of decode and costs the model nothing; in normal serving the steps run back to back, as the last three do.
 
 ![Four decode steps on trn3, all engines](figures/profile-decode-overview.png)
 
 The Tensor and TensorMatrix rows are long solid bars: each matmul waits on its weights as they stream in. Over the
 four steps DMA was busy 21.2 ms against 11.8 ms for the Tensor engine, GpSimd 14.2 ms, the all-reduces 6.8 ms and
-the Vector engine 6.3 ms. DMA moved 14.7 GB, about 3.7 GB a step, close to one rank's share of the weights in bf16
-(3.75 GB). So decode is bound by reading weights, not by math. Profiling slows a step to about 8.1 ms (6.6 ms
-without it), so read these as shares, not speeds.
+the Vector engine 6.3 ms. DMA moved 14.7 GB, the 3.7 GB a step above. Profiling slows a step to about 8.1 ms, so read
+these as shares of the step, not as speeds.
 ([summary](../results/trn3-text-image-video/profile/summary.txt),
 [summary JSON](../results/trn3-text-image-video/profile/decode_summary.json))
 
